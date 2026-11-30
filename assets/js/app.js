@@ -1,0 +1,857 @@
+(() => {
+  'use strict';
+
+  const prefersReducedMotion = () =>
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const hasGsap = typeof window.gsap !== 'undefined';
+  const hasScrollTrigger = hasGsap && typeof window.ScrollTrigger !== 'undefined';
+  const hasFlip = hasGsap && typeof window.Flip !== 'undefined';
+
+  if (hasGsap) {
+    if (hasScrollTrigger) window.gsap.registerPlugin(window.ScrollTrigger);
+    if (hasFlip) window.gsap.registerPlugin(window.Flip);
+  }
+
+  /* ========================================================================
+     1. TOAST NOTIFICATIONS & EMAIL COPY
+     ======================================================================== */
+  const toastRegion = document.getElementById('toast-region');
+
+  function showToast(kicker, message) {
+    if (!toastRegion) return;
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.setAttribute('role', 'status');
+    el.innerHTML = `
+      <div>
+        <div class="toast__kicker"></div>
+        <div class="toast__msg"></div>
+      </div>
+      <button type="button" aria-label="Cerrar notificación">✕</button>
+    `;
+    el.querySelector('.toast__kicker').textContent = kicker;
+    el.querySelector('.toast__msg').textContent = message;
+
+    const dismiss = () => {
+      if (el.isConnected) el.remove();
+    };
+    el.querySelector('button').addEventListener('click', dismiss);
+    toastRegion.appendChild(el);
+    window.setTimeout(dismiss, 3200);
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  }
+
+  document.querySelectorAll('[data-copy-email]').forEach((btn) => {
+    const defaultLabel = btn.textContent.trim();
+    btn.addEventListener('click', async () => {
+      const email = btn.getAttribute('data-copy-email') || 'jaimeneiraazor@gmail.com';
+      try {
+        await copyText(email);
+        btn.textContent = 'Email copiado ✓';
+        showToast('PORTAPAPELES', `${email} copiado correctamente.`);
+        window.setTimeout(() => {
+          btn.textContent = defaultLabel;
+        }, 2200);
+      } catch {
+        showToast('EMAIL DIRECTO', email);
+      }
+    });
+  });
+
+  /* ========================================================================
+     2. TOP SCROLL VERNIER, READOUT & SLIDING NAV INDICATOR
+     ======================================================================== */
+  const scrollProgressEl = document.getElementById('scroll-progress');
+  const scrollReadoutEl = document.getElementById('scroll-readout');
+  const navIndicator = document.getElementById('nav-indicator');
+  const navLinks = Array.from(document.querySelectorAll('.nav-link[data-nav]'));
+  const sections = Array.from(document.querySelectorAll('section[data-section]'));
+
+  let activeSectionId = 'inicio';
+
+  function moveNavIndicator(targetLink, instant = false) {
+    if (!navIndicator || !targetLink) return;
+    const left = targetLink.offsetLeft;
+    const width = targetLink.offsetWidth;
+    if (!width) return;
+
+    if (!hasGsap || instant || prefersReducedMotion()) {
+      navIndicator.style.transform = `translateX(${left}px)`;
+      navIndicator.style.width = `${width}px`;
+    } else {
+      window.gsap.to(navIndicator, {
+        x: left,
+        width,
+        duration: 0.34,
+        ease: 'power3.out',
+        overwrite: 'auto',
+      });
+    }
+  }
+
+  function setActiveNav(id, instant = false) {
+    if (!id) return;
+    activeSectionId = id;
+    let activeEl = null;
+    navLinks.forEach((link) => {
+      const match = link.dataset.nav === id;
+      link.classList.toggle('is-active', match);
+      if (match) activeEl = link;
+    });
+    if (activeEl) moveNavIndicator(activeEl, instant);
+  }
+
+  function updateScrollProgress() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    if (scrollProgressEl) {
+      scrollProgressEl.style.transform = `scaleX(${ratio})`;
+    }
+    if (scrollReadoutEl) {
+      const pct = String(Math.round(ratio * 100)).padStart(3, '0');
+      scrollReadoutEl.textContent = `${pct}%`;
+    }
+  }
+
+  window.addEventListener('scroll', updateScrollProgress, { passive: true });
+  window.addEventListener('resize', () => {
+    updateScrollProgress();
+    setActiveNav(activeSectionId, true);
+  });
+
+  updateScrollProgress();
+  window.requestAnimationFrame(() => setActiveNav('inicio', true));
+
+  /* ========================================================================
+     3. CHAPTER 01 · AGENTIC ENGINEERING DRAFTING MACHINE (PIN + SCRUB)
+     ======================================================================== */
+  const agenticSection = document.getElementById('agentica');
+  const agenticStage = document.getElementById('agentic-stage');
+  const agenticPlates = Array.from(document.querySelectorAll('.agentic-plate[data-plate]'));
+  const agenticTabs = Array.from(document.querySelectorAll('.agentic-tab[data-agentic-tab]'));
+  const schematicSvgs = Array.from(document.querySelectorAll('.schematic-svg[data-schematic]'));
+  const agenticCounterNum = document.getElementById('agentic-current-num');
+  const agenticProgressFill = document.getElementById('agentic-progress-fill');
+  const schematicCode = document.getElementById('schematic-code');
+  const schematicTag = document.getElementById('schematic-tag');
+  const schematicCmd = document.getElementById('schematic-cmd');
+
+  const SCHEMATIC_META = [
+    {
+      code: 'DWG-01 // AGENTIC_RUNTIME.SYS',
+      tag: 'PRODUCCIÓN DIARIA',
+      cmd: '$ agent.run --spec=verified --mode=production',
+    },
+    {
+      code: 'DWG-02 // SDD_PIPELINE + ENGRAM',
+      tag: 'FUENTE DE VERDAD',
+      cmd: '$ sdd.cycle explore→propose→spec→design→tasks→apply→verify && engram.save()',
+    },
+    {
+      code: 'DWG-03 // MCP_SERVER_TOPOLOGY',
+      tag: 'MODEL CONTEXT PROTOCOL',
+      cmd: '$ mcp.connect --transport=stdio,sse --tools=postgres,github,engram,custom',
+    },
+    {
+      code: 'DWG-04 // AGENT_SKILLS_REGISTRY',
+      tag: 'WORKFLOWS EJECUTABLES',
+      cmd: '$ skills.load SKILL.md --rules=security,testing,deploy --drift=0',
+    },
+    {
+      code: 'DWG-05 // MULTI_HARNESS_MATRIX',
+      tag: 'SUBAGENTES AISLADOS',
+      cmd: '$ harness.switch [claude-code | opencode | antigravity | t3-code] --isolate',
+    },
+    {
+      code: 'DWG-06 // AGENT_LOOP_EVALUATOR',
+      tag: 'LLM-AS-A-JUDGE + GATE',
+      cmd: '$ loop.verify --tests=pass --judge=rubric --human-gate=required',
+    },
+    {
+      code: 'DWG-07 // AGENTIC_CICD_PIPELINE',
+      tag: 'GITHUB ACTIONS → VPS',
+      cmd: '$ gh.pr --security-review --run-tests && deploy docker/vps/nginx',
+    },
+  ];
+
+  let activePillar = 0;
+  let agenticScrollTrigger = null;
+
+  function animateSvgWires(svgEl) {
+    if (!hasGsap || prefersReducedMotion() || !svgEl) return;
+    const wires = svgEl.querySelectorAll('.svg-wire');
+    wires.forEach((path) => {
+      if (typeof path.getTotalLength !== 'function') return;
+      const len = path.getTotalLength();
+      window.gsap.killTweensOf(path);
+      window.gsap.fromTo(
+        path,
+        { strokeDasharray: len, strokeDashoffset: len },
+        { strokeDashoffset: 0, duration: 0.65, ease: 'power2.out', clearProps: 'strokeDasharray,strokeDashoffset' }
+      );
+    });
+  }
+
+  function setAgenticPillar(index, animate = true) {
+    const clamped = Math.max(0, Math.min(SCHEMATIC_META.length - 1, index));
+    if (clamped === activePillar && animate) return;
+    activePillar = clamped;
+
+    const meta = SCHEMATIC_META[clamped];
+    if (agenticCounterNum) agenticCounterNum.textContent = String(clamped + 1).padStart(2, '0');
+    if (schematicCode) schematicCode.textContent = meta.code;
+    if (schematicTag) schematicTag.textContent = meta.tag;
+    if (schematicCmd) schematicCmd.textContent = meta.cmd;
+
+    if (agenticProgressFill && !agenticScrollTrigger) {
+      agenticProgressFill.style.width = `${((clamped + 1) / SCHEMATIC_META.length) * 100}%`;
+    }
+
+    agenticPlates.forEach((plate, i) => {
+      const isMatch = i === clamped;
+      plate.classList.toggle('is-active', isMatch);
+      if (isMatch && animate && hasGsap && !prefersReducedMotion() && agenticSection?.classList.contains('is-pinned-ready')) {
+        window.gsap.fromTo(
+          plate,
+          { y: 14, clipPath: 'inset(0% 0% 10% 0%)' },
+          { y: 0, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.36, ease: 'power3.out', clearProps: 'transform,clipPath' }
+        );
+      }
+    });
+
+    schematicSvgs.forEach((svg, i) => {
+      const isMatch = i === clamped;
+      svg.classList.toggle('is-active', isMatch);
+      if (isMatch && animate) {
+        animateSvgWires(svg);
+      }
+    });
+
+    agenticTabs.forEach((tab, i) => {
+      const isMatch = i === clamped;
+      tab.classList.toggle('is-active', isMatch);
+      tab.setAttribute('aria-selected', String(isMatch));
+    });
+  }
+
+  agenticTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const idx = Number(tab.dataset.agenticTab);
+      if (agenticScrollTrigger && agenticSection?.classList.contains('is-pinned-ready')) {
+        const span = agenticScrollTrigger.end - agenticScrollTrigger.start;
+        const targetY = agenticScrollTrigger.start + ((idx + 0.25) / SCHEMATIC_META.length) * span;
+        window.scrollTo({ top: targetY, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        setAgenticPillar(idx, true);
+      } else {
+        setAgenticPillar(idx, true);
+        const plate = agenticPlates[idx];
+        if (plate && window.innerWidth < 1024) {
+          plate.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+        }
+      }
+    });
+  });
+
+  setAgenticPillar(0, false);
+
+  /* ========================================================================
+     4. GSAP SCROLLTRIGGER CHOREOGRAPHY (SAFE · ZERO STUCK OPACITY: 0)
+     ======================================================================== */
+  if (hasGsap && hasScrollTrigger && !prefersReducedMotion()) {
+    const gsap = window.gsap;
+    const ScrollTrigger = window.ScrollTrigger;
+
+    // Hero kinetic entrance (masked Y slide only — always opacity: 1)
+    gsap.from('[data-hero-line]', {
+      yPercent: 105,
+      duration: 0.9,
+      stagger: 0.12,
+      ease: 'power4.out',
+      clearProps: 'transform',
+    });
+
+    gsap.from('[data-hero-anim]', {
+      y: 18,
+      duration: 0.72,
+      stagger: 0.08,
+      delay: 0.12,
+      ease: 'power3.out',
+      clearProps: 'transform',
+    });
+
+    // Horizontal scrub parallax ribbon below hero
+    const heroRibbon = document.getElementById('hero-ribbon');
+    if (heroRibbon) {
+      gsap.to(heroRibbon, {
+        xPercent: -22,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#inicio',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.6,
+        },
+      });
+    }
+
+    // Responsive matchMedia for Pinned Agentic Drafting Machine on desktop
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 1024px)', () => {
+      if (!agenticSection || !agenticStage) return () => {};
+      agenticSection.classList.add('is-pinned-ready');
+
+      agenticScrollTrigger = ScrollTrigger.create({
+        trigger: agenticStage,
+        start: 'top top',
+        end: '+=3100',
+        pin: true,
+        scrub: 0.5,
+        anticipatePin: 1,
+        onUpdate: (self) => {
+          const p = self.progress;
+          if (agenticProgressFill) {
+            agenticProgressFill.style.width = `${Math.max(14.28, p * 100)}%`;
+          }
+          const idx = Math.min(SCHEMATIC_META.length - 1, Math.floor(p * SCHEMATIC_META.length));
+          if (idx !== activePillar) {
+            setAgenticPillar(idx, true);
+          }
+        },
+      });
+
+      return () => {
+        if (agenticScrollTrigger) {
+          agenticScrollTrigger.kill();
+          agenticScrollTrigger = null;
+        }
+        agenticSection.classList.remove('is-pinned-ready');
+      };
+    });
+
+    // ScrollTrigger clip-path curtain choreography on project stages (always opacity: 1)
+    document.querySelectorAll('[data-curtain]').forEach((stage) => {
+      gsap.fromTo(
+        stage,
+        { clipPath: 'inset(9% 0% 0% 0%)', y: 24 },
+        {
+          clipPath: 'inset(0% 0% 0% 0%)',
+          y: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: stage,
+            start: 'top 92%',
+            end: 'top 44%',
+            scrub: 0.65,
+          },
+        }
+      );
+    });
+
+    // Subtle kinetic vertical slide on ledger blocks & cert items (never opacity: 0)
+    document.querySelectorAll('[data-reveal]').forEach((el) => {
+      gsap.from(el, {
+        y: 22,
+        duration: 0.65,
+        ease: 'power3.out',
+        clearProps: 'transform',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 90%',
+          once: true,
+        },
+      });
+    });
+
+    // Active nav tracking across sections
+    sections.forEach((sec) => {
+      const id = sec.dataset.section;
+      if (!id) return;
+      ScrollTrigger.create({
+        trigger: sec,
+        start: 'top 45%',
+        end: 'bottom 45%',
+        onEnter: () => setActiveNav(id),
+        onEnterBack: () => setActiveNav(id),
+      });
+    });
+
+    window.addEventListener('load', () => {
+      ScrollTrigger.refresh();
+    });
+  } else if ('IntersectionObserver' in window) {
+    // Fallback active nav observer under reduced-motion or no-GSAP
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveNav(entry.target.dataset.section, true);
+          }
+        });
+      },
+      { rootMargin: '-35% 0px -55% 0px' }
+    );
+    sections.forEach((sec) => obs.observe(sec));
+  }
+
+  /* ========================================================================
+     5. GSAP FLIP FILTERS (PROJECTS & STACK MATRIX)
+     ======================================================================== */
+  function wireFlipFilter({ buttonSelector, itemSelector, attrName, isMultiTag }) {
+    const buttons = Array.from(document.querySelectorAll(buttonSelector));
+    const items = Array.from(document.querySelectorAll(itemSelector));
+    if (!buttons.length || !items.length) return;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filterVal = btn.getAttribute(attrName);
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+
+        const state = hasFlip && !prefersReducedMotion() ? window.Flip.getState(items) : null;
+
+        items.forEach((item) => {
+          const raw = item.dataset[isMultiTag ? 'tags' : 'cat'] || '';
+          const match = filterVal === 'all' || (isMultiTag ? raw.split(' ').includes(filterVal) : raw === filterVal);
+          item.classList.toggle('is-hidden', !match);
+        });
+
+        if (state && hasFlip) {
+          window.Flip.from(state, {
+            duration: 0.42,
+            ease: 'power2.inOut',
+            stagger: 0.02,
+            absolute: false,
+            onComplete: () => {
+              if (hasScrollTrigger) window.ScrollTrigger.refresh();
+            },
+          });
+        } else if (hasScrollTrigger) {
+          window.ScrollTrigger.refresh();
+        }
+      });
+    });
+  }
+
+  wireFlipFilter({
+    buttonSelector: '[data-project-filter]',
+    itemSelector: '[data-project-card]',
+    attrName: 'data-project-filter',
+    isMultiTag: true,
+  });
+
+  wireFlipFilter({
+    buttonSelector: '[data-stack-filter]',
+    itemSelector: '[data-stack-item]',
+    attrName: 'data-stack-filter',
+    isMultiTag: false,
+  });
+
+  /* ========================================================================
+     6. SUMMONER'S FANTASY — INTERACTIVE 4-LAYER ARCHITECTURE INSPECTOR
+     ======================================================================== */
+  const archNodes = Array.from(document.querySelectorAll('[data-arch-step]'));
+  const archKicker = document.getElementById('arch-detail-kicker');
+  const archText = document.getElementById('arch-detail-text');
+  const archCode = document.getElementById('arch-detail-code');
+
+  const ARCH_LAYERS = [
+    {
+      kicker: '01 · PIPELINE DE INGESTA HORARIA',
+      text: 'Cada hora, el job series_ingest consulta las partidas recientes de la LEC mediante Cloudflare Browser Rendering API (endpoint Markdown), normaliza estadísticas por mapa (BO3/BO5) y evita duplicados con upserts idempotentes.',
+      code: 'CRON 0 * * * * → series_ingest.py → upsert(series, player_game_stats)',
+    },
+    {
+      kicker: '02 · BACKEND FASTAPI & APSCHEDULER EN VPS',
+      text: 'API REST asíncrona en Python contenerizada con Docker sobre VPS Linux con Nginx, systemd y SSL. Ejecuta el motor de scoring ponderado por rol (Top/Jgl/Mid/ADC/Sup/Coach) y resuelve pujas ciegas rotativas cada hora.',
+      code: 'FastAPI (Uvicorn) + APScheduler [series_ingest, market_refresh, split_reset]',
+    },
+    {
+      kicker: '03 · SUPABASE POSTGRESQL CON ROW-LEVEL SECURITY',
+      text: 'Esquema relacional con políticas RLS estrictas en todas las tablas (ligas, rosters, pujas, trades y activity_log), garantizando aislamiento real entre ligas privadas.',
+      code: 'Postgres + RLS policies + JWT Supabase Auth (SSR-compatible)',
+    },
+    {
+      kicker: '04 · NEXT.JS 14 & CI/CD AGÉNTICO EN GITHUB ACTIONS',
+      text: 'Frontend en Next.js 14 (App Router + TypeScript) con CI/CD en GitHub Actions: tests y revisión de seguridad en cada PR, deploy automático tras merge y desarrollo asistido por Claude Code, Engram, SDD y subagentes.',
+      code: 'PR (Claude Code + SDD) → security review + pytest → merge → Docker deploy VPS',
+    },
+  ];
+
+  archNodes.forEach((node) => {
+    node.addEventListener('click', () => {
+      const idx = Number(node.getAttribute('data-arch-step'));
+      const data = ARCH_LAYERS[idx];
+      if (!data) return;
+
+      archNodes.forEach((n, i) => {
+        const active = i === idx;
+        n.classList.toggle('is-active', active);
+        n.setAttribute('aria-selected', String(active));
+      });
+
+      if (archKicker) archKicker.textContent = data.kicker;
+      if (archText) archText.textContent = data.text;
+      if (archCode) archCode.textContent = data.code;
+    });
+  });
+
+  /* ========================================================================
+     7. WOD LOG — INLINE PREVIEW SWITCHER (VIEW + DARK/LIGHT)
+     ======================================================================== */
+  const wodPreviewImg = document.getElementById('wod-preview-img');
+  const wodPreviewUrl = document.getElementById('wod-preview-url');
+  const wodPreviewCaption = document.getElementById('wod-preview-caption');
+  const wodViewBtns = Array.from(document.querySelectorAll('[data-wod-view]'));
+  const wodThemeBtns = Array.from(document.querySelectorAll('[data-wod-theme]'));
+
+  let currentWodView = 'dashboard';
+  let currentWodTheme = 'dark';
+
+  const WOD_PREVIEWS = {
+    dashboard: {
+      dark: 'assets/wodlog/dashboard-desktop-dark.png',
+      light: 'assets/wodlog/dashboard-desktop-light.png',
+      url: 'wod-log / panel-semanal',
+      caption: 'Volumen de 8 semanas, récords 1RM y sincronización nube',
+    },
+    rm: {
+      dark: 'assets/wodlog/rm-result-desktop-dark.png',
+      light: 'assets/wodlog/rm-result-desktop-light.png',
+      url: 'wod-log / calculadora-1rm',
+      caption: 'Fórmulas Epley/Brzycki/Lombardi + cargador cinético de barra IWF',
+    },
+    editor: {
+      dark: 'assets/wodlog/editor-desktop-light.png',
+      light: 'assets/wodlog/editor-desktop-light.png',
+      url: 'wod-log / editor-sesion',
+      caption: 'Editor de series con cronómetro de descanso integrado y 97 tests Vitest',
+    },
+  };
+
+  function updateWodPreview() {
+    const spec = WOD_PREVIEWS[currentWodView];
+    if (!spec || !wodPreviewImg) return;
+    const nextSrc = spec[currentWodTheme] || spec.light;
+    if (wodPreviewUrl) wodPreviewUrl.textContent = spec.url;
+    if (wodPreviewCaption) wodPreviewCaption.textContent = spec.caption;
+    if (wodPreviewImg.getAttribute('src') !== nextSrc) {
+      wodPreviewImg.setAttribute('src', nextSrc);
+    }
+  }
+
+  wodViewBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentWodView = btn.dataset.wodView;
+      wodViewBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      updateWodPreview();
+    });
+  });
+
+  wodThemeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentWodTheme = btn.dataset.wodTheme;
+      wodThemeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      updateWodPreview();
+    });
+  });
+
+  /* ========================================================================
+     8. ACCESSIBLE MODAL ENGINE (LEGENDARIUM 6 SCREENS + WOD LOG GALLERY)
+     ======================================================================== */
+  let activeModal = null;
+  let lastTrigger = null;
+
+  function openModal(modalEl, triggerEl) {
+    if (!modalEl) return;
+    lastTrigger = triggerEl || document.activeElement;
+    activeModal = modalEl;
+    modalEl.hidden = false;
+    document.body.style.overflow = 'hidden';
+    const closeBtn = modalEl.querySelector('[data-close-modal]');
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeActiveModal() {
+    if (!activeModal) return;
+    activeModal.hidden = true;
+    activeModal = null;
+    document.body.style.overflow = '';
+    if (lastTrigger && typeof lastTrigger.focus === 'function') {
+      lastTrigger.focus();
+      lastTrigger = null;
+    }
+  }
+
+  document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeActiveModal();
+    });
+    backdrop.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', closeActiveModal);
+    });
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && activeModal) {
+      closeActiveModal();
+    }
+  });
+
+  /* ── Legendarium 6-Screen Interactive Walkthrough ── */
+  const legModal = document.getElementById('leg-modal');
+  const openLegBtn = document.getElementById('open-leg-modal');
+  const legTrack = document.getElementById('leg-track');
+  const legVTrack = document.getElementById('leg-v-track');
+  const legVControls = document.getElementById('leg-v-controls');
+  const legPrev = document.getElementById('leg-prev');
+  const legNext = document.getElementById('leg-next');
+  const legVPrev = document.getElementById('leg-v-prev');
+  const legVNext = document.getElementById('leg-v-next');
+  const legCounter = document.getElementById('leg-counter');
+  const legTitle = document.getElementById('leg-title');
+  const legDesc = document.getElementById('leg-desc');
+  const legBullets = document.getElementById('leg-bullets');
+  const legTabs = Array.from(document.querySelectorAll('[data-leg-tab]'));
+
+  const LEG_SLIDES = [
+    {
+      label: '01 / 06',
+      title: 'Login & Auth PKCE',
+      desc: 'Acceso con email/contraseña o Google OAuth en un tap, con sesión persistente y renovación transparente de tokens.',
+      bullets: [
+        'Supabase Auth emitiendo JWT en el header Authorization hacia el backend FastAPI.',
+        'Google OAuth con flujo PKCE: el cliente nunca almacena secretos.',
+        'Interceptor HTTP que refresca tokens caducados en segundo plano sin cortes.',
+      ],
+    },
+    {
+      label: '02 / 06',
+      title: 'Hoy — Hábitos y rachas',
+      desc: 'Vista diaria de rutinas con avatares propios y recálculo inmediato de rachas de constancia.',
+      bullets: [
+        'Cada tap ejecuta un INSERT optimista: la UI responde al instante y revierte si falla la red.',
+        'Cálculo de rachas en PostgreSQL sobre el historial consolidado.',
+        'Imágenes en Supabase Storage con caché local en el dispositivo.',
+      ],
+    },
+    {
+      label: '03 / 06',
+      title: 'Biblioteca — Google Books API',
+      desc: 'Estantería conectada a Google Books API para importar portadas, autores y progreso de lectura.',
+      bullets: [
+        'Debounce de 400 ms en el buscador para evitar ráfagas contra Google Books API.',
+        'Caché local de búsquedas previas para respuesta instantánea y ahorro de cuota.',
+        'Progreso de páginas sincronizado en Supabase entre dispositivos.',
+      ],
+    },
+    {
+      label: '04 / 06',
+      title: 'Cartelera — TMDB API',
+      desc: 'Catálogo personal de películas y series enriquecido con pósters, sinopsis y géneros oficiales de TMDB.',
+      bullets: [
+        'Consultas a /search/movie y /search/tv con credenciales protegidas en backend.',
+        'Capa de repositorio que decide entre caché local y refresco contra TMDB.',
+        'Caché en disco de pósters descargados para scroll nativo fluido.',
+      ],
+    },
+    {
+      label: '05 / 06',
+      title: 'Finanzas — Webhook Gmail API',
+      desc: 'Registro automático de gastos bancarios al recibir notificaciones por correo, sin entrada manual.',
+      bullets: [
+        'Gmail API dispara un webhook ante nuevos correos bancarios (arquitectura orientada a eventos).',
+        'Parser de correo en FastAPI que extrae importe, comercio y fecha.',
+        'Categorización automática por reglas y palabras clave (Alimentación, Suscripciones, Ocio).',
+      ],
+    },
+  ];
+
+  const LEG_STATS_SUB = [
+    {
+      label: '06 / 06 · 1/4',
+      title: 'Perfil unificado',
+      desc: 'Resumen global del usuario con contadores consolidados de hábitos, biblioteca y cartelera.',
+      bullets: [
+        'Carga inicial en una sola lectura contra Supabase con avatar en Storage.',
+        'Totales agregados mediante consultas COUNT agrupadas por user_id.',
+      ],
+    },
+    {
+      label: '06 / 06 · 2/4',
+      title: 'Metas anuales',
+      desc: 'Seguimiento visual del progreso anual en libros leídos, películas vistas y rachas.',
+      bullets: [
+        'Agregaciones SQL filtradas por año en curso en PostgreSQL.',
+        'Actualización en tiempo real al completar cualquier ítem desde otro módulo.',
+      ],
+    },
+    {
+      label: '06 / 06 · 3/4',
+      title: 'Actividad reciente',
+      desc: 'Línea temporal unificada combinando eventos de hábitos, lecturas, estrenos y gastos.',
+      bullets: [
+        'Vista unificada ordenada por timestamp descendente desde FastAPI.',
+        'Paginación ligera para mantener el rendimiento móvil.',
+      ],
+    },
+    {
+      label: '06 / 06 · 4/4',
+      title: 'Géneros favoritos',
+      desc: 'Distribución automática de géneros consumidos cruzando metadatos de Google Books y TMDB.',
+      bullets: [
+        'Normalización de etiquetas de género en el backend para estadísticas coherentes.',
+        'Cálculo incremental sin recargar catálogos completos.',
+      ],
+    },
+  ];
+
+  let legIdx = 0;
+  let legSubIdx = 0;
+
+  function renderLegSlide() {
+    if (legTrack) legTrack.style.transform = `translateX(-${legIdx * 100}%)`;
+    if (legVTrack) legVTrack.style.transform = `translateY(-${legSubIdx * 100}%)`;
+    if (legVControls) legVControls.hidden = legIdx !== 5;
+
+    const info = legIdx === 5 ? LEG_STATS_SUB[legSubIdx] : LEG_SLIDES[legIdx];
+    if (info) {
+      if (legCounter) legCounter.textContent = info.label;
+      if (legTitle) legTitle.textContent = info.title;
+      if (legDesc) legDesc.textContent = info.desc;
+      if (legBullets) {
+        legBullets.innerHTML = info.bullets.map((b) => `<li>${b}</li>`).join('');
+      }
+    }
+
+    legTabs.forEach((t, i) => t.classList.toggle('is-active', i === legIdx));
+  }
+
+  if (openLegBtn && legModal) {
+    openLegBtn.addEventListener('click', () => {
+      legIdx = 0;
+      legSubIdx = 0;
+      renderLegSlide();
+      openModal(legModal, openLegBtn);
+    });
+  }
+
+  document.querySelectorAll('[data-open-leg-slide]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      legIdx = Number(btn.getAttribute('data-open-leg-slide')) || 0;
+      legSubIdx = 0;
+      renderLegSlide();
+      openModal(legModal, btn);
+    });
+  });
+
+  if (legPrev) {
+    legPrev.addEventListener('click', () => {
+      legIdx = (legIdx + 5) % 6;
+      renderLegSlide();
+    });
+  }
+  if (legNext) {
+    legNext.addEventListener('click', () => {
+      legIdx = (legIdx + 1) % 6;
+      renderLegSlide();
+    });
+  }
+  if (legVPrev) {
+    legVPrev.addEventListener('click', () => {
+      legSubIdx = (legSubIdx + LEG_STATS_SUB.length - 1) % LEG_STATS_SUB.length;
+      renderLegSlide();
+    });
+  }
+  if (legVNext) {
+    legVNext.addEventListener('click', () => {
+      legSubIdx = (legSubIdx + 1) % LEG_STATS_SUB.length;
+      renderLegSlide();
+    });
+  }
+  legTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      legIdx = Number(tab.dataset.legTab) || 0;
+      renderLegSlide();
+    });
+  });
+
+  renderLegSlide();
+
+  /* ── WOD Log Modal Showcase ── */
+  const wodModal = document.getElementById('wod-modal');
+  const openWodBtn = document.getElementById('open-wod-modal');
+  const wodModalImg = document.getElementById('wod-modal-img');
+  const wodModalCapTitle = document.getElementById('wod-modal-cap-title');
+  const wodModalCapText = document.getElementById('wod-modal-cap-text');
+  const wodModalBtns = Array.from(document.querySelectorAll('[data-wod-modal-screen]'));
+
+  const WOD_MODAL_SCREENS = {
+    'dashboard-dark': {
+      src: 'assets/wodlog/dashboard-desktop-dark.png',
+      title: 'Panel semanal (Oscuro):',
+      text: 'Volumen de 8 semanas, récords 1RM y sincronización en Supabase con contraste WCAG verificado.',
+    },
+    'dashboard-light': {
+      src: 'assets/wodlog/dashboard-desktop-light.png',
+      title: 'Panel semanal (Claro):',
+      text: 'Sistema de tokens dual claro/oscuro con gráficas SVG responsivas.',
+    },
+    'rm-light': {
+      src: 'assets/wodlog/rm-result-desktop-light.png',
+      title: 'Calculadora 1RM + Cargador de barra IWF (Claro):',
+      text: 'Fórmulas Epley, Brzycki y Lombardi con desglose exacto de discos olímpicos por lado.',
+    },
+    'rm-dark': {
+      src: 'assets/wodlog/rm-result-desktop-dark.png',
+      title: 'Calculadora 1RM + Cargador de barra IWF (Oscuro):',
+      text: 'Visualización cinética de carga en barra con transiciones GSAP.',
+    },
+    editor: {
+      src: 'assets/wodlog/editor-desktop-light.png',
+      title: 'Editor de sesión + Cronómetro:',
+      text: 'Registro ágil de series, repeticiones y pesos con temporizador de descanso integrado.',
+    },
+    exercises: {
+      src: 'assets/wodlog/exercises-desktop-light.png',
+      title: 'Catálogo de ejercicios con GSAP Flip:',
+      text: 'Filtrado y reordenación fluida con Flip y 97 tests unitarios en Vitest.',
+    },
+  };
+
+  if (openWodBtn && wodModal) {
+    openWodBtn.addEventListener('click', () => openModal(wodModal, openWodBtn));
+  }
+
+  wodModalBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-wod-modal-screen');
+      const data = WOD_MODAL_SCREENS[key];
+      if (!data) return;
+      wodModalBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      if (wodModalImg) wodModalImg.setAttribute('src', data.src);
+      if (wodModalCapTitle) wodModalCapTitle.textContent = data.title;
+      if (wodModalCapText) wodModalCapText.textContent = data.text;
+    });
+  });
+})();
