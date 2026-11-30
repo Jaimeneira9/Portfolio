@@ -77,15 +77,40 @@
   });
 
   /* ========================================================================
-     2. TOP SCROLL VERNIER, READOUT & SLIDING NAV INDICATOR
+     2. FLOATING EDITORIAL NAV, ADAPTIVE TONE & MOBILE DRAWER
      ======================================================================== */
+  const masthead = document.getElementById('masthead');
   const scrollProgressEl = document.getElementById('scroll-progress');
-  const scrollReadoutEl = document.getElementById('scroll-readout');
   const navIndicator = document.getElementById('nav-indicator');
   const navLinks = Array.from(document.querySelectorAll('.nav-link[data-nav]'));
   const sections = Array.from(document.querySelectorAll('section[data-section]'));
+  const mobileToggle = document.getElementById('mobile-nav-toggle');
+  const mobileDrawer = document.getElementById('mobile-nav-drawer');
 
-  let activeSectionId = 'inicio';
+  let activeSectionId = 'agentica';
+
+  if (mobileToggle && mobileDrawer) {
+    const setDrawer = (open) => {
+      mobileDrawer.hidden = !open;
+      mobileToggle.setAttribute('aria-expanded', String(open));
+      mobileToggle.setAttribute('aria-label', open ? 'Cerrar menú de navegación' : 'Abrir menú de navegación');
+    };
+    mobileToggle.addEventListener('click', () => {
+      setDrawer(mobileDrawer.hidden);
+    });
+    mobileDrawer.querySelectorAll('[data-mobile-link]').forEach((link) => {
+      link.addEventListener('click', () => setDrawer(false));
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !mobileDrawer.hidden) setDrawer(false);
+    });
+  }
+
+  function applyHeaderTone(tone) {
+    const isIce = tone === 'ice';
+    if (masthead) masthead.classList.toggle('is-on-ice', isIce);
+    document.body.classList.toggle('nav-on-ice', isIce);
+  }
 
   function moveNavIndicator(targetLink, instant = false) {
     if (!navIndicator || !targetLink) return;
@@ -100,7 +125,7 @@
       window.gsap.to(navIndicator, {
         x: left,
         width,
-        duration: 0.34,
+        duration: 0.38,
         ease: 'power3.out',
         overwrite: 'auto',
       });
@@ -109,10 +134,16 @@
 
   function setActiveNav(id, instant = false) {
     if (!id) return;
-    activeSectionId = id;
+    const secEl = sections.find((s) => s.dataset.section === id);
+    if (secEl && secEl.dataset.themeTone) {
+      applyHeaderTone(secEl.dataset.themeTone);
+    }
+
+    const mappedId = id === 'inicio' ? 'agentica' : id;
+    activeSectionId = mappedId;
     let activeEl = null;
     navLinks.forEach((link) => {
-      const match = link.dataset.nav === id;
+      const match = link.dataset.nav === mappedId;
       link.classList.toggle('is-active', match);
       if (match) activeEl = link;
     });
@@ -124,10 +155,6 @@
     const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
     if (scrollProgressEl) {
       scrollProgressEl.style.transform = `scaleX(${ratio})`;
-    }
-    if (scrollReadoutEl) {
-      const pct = String(Math.round(ratio * 100)).padStart(3, '0');
-      scrollReadoutEl.textContent = `${pct}%`;
     }
   }
 
@@ -231,8 +258,8 @@
       if (isMatch && animate && hasGsap && !prefersReducedMotion() && agenticSection?.classList.contains('is-pinned-ready')) {
         window.gsap.fromTo(
           plate,
-          { y: 14, clipPath: 'inset(0% 0% 10% 0%)' },
-          { y: 0, clipPath: 'inset(0% 0% 0% 0%)', duration: 0.36, ease: 'power3.out', clearProps: 'transform,clipPath' }
+          { y: 16, scale: 0.985, filter: 'blur(4px)', clipPath: 'inset(0% 0% 8% 0%)' },
+          { y: 0, scale: 1, filter: 'blur(0px)', clipPath: 'inset(0% 0% 0% 0%)', duration: 0.42, ease: 'power3.out', clearProps: 'transform,filter,clipPath' }
         );
       }
     });
@@ -273,13 +300,13 @@
   setAgenticPillar(0, false);
 
   /* ========================================================================
-     4. GSAP SCROLLTRIGGER CHOREOGRAPHY (SAFE · ZERO STUCK OPACITY: 0)
+     4. GSAP SCROLLTRIGGER VANISH-OUT & SCENE MATERIALIZE CHOREOGRAPHY
      ======================================================================== */
   if (hasGsap && hasScrollTrigger && !prefersReducedMotion()) {
     const gsap = window.gsap;
     const ScrollTrigger = window.ScrollTrigger;
 
-    // Hero kinetic entrance (masked Y slide only — always opacity: 1)
+    // Hero kinetic entrance
     gsap.from('[data-hero-line]', {
       yPercent: 105,
       duration: 0.9,
@@ -296,6 +323,25 @@
       ease: 'power3.out',
       clearProps: 'transform',
     });
+
+    // HERO VANISH-OUT as user scrolls away into Chapter 01
+    const heroFrame = document.querySelector('[data-vanish-hero]');
+    if (heroFrame) {
+      gsap.to(heroFrame, {
+        y: -58,
+        scale: 0.94,
+        opacity: 0.08,
+        filter: 'blur(7px)',
+        ease: 'none',
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: '#inicio',
+          start: 'top top',
+          end: 'bottom 18%',
+          scrub: 0.7,
+        },
+      });
+    }
 
     // Horizontal scrub parallax ribbon below hero
     const heroRibbon = document.getElementById('hero-ribbon');
@@ -337,7 +383,28 @@
         },
       });
 
+      // Agentic stage vanish-out smoothly after unpinning
+      const agenticFrame = document.querySelector('[data-vanish-agentic]');
+      let exitTween = null;
+      if (agenticFrame) {
+        exitTween = gsap.to(agenticFrame, {
+          y: -48,
+          scale: 0.95,
+          opacity: 0.1,
+          filter: 'blur(6px)',
+          ease: 'none',
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: agenticSection,
+            start: 'bottom 78%',
+            end: 'bottom 10%',
+            scrub: 0.7,
+          },
+        });
+      }
+
       return () => {
+        if (exitTween) exitTween.kill();
         if (agenticScrollTrigger) {
           agenticScrollTrigger.kill();
           agenticScrollTrigger = null;
@@ -346,11 +413,74 @@
       };
     });
 
-    // ScrollTrigger clip-path curtain choreography on project stages (always opacity: 1)
+    // CHAPTER MATERIALIZE-IN & VANISH-OUT ON SCROLL BETWEEN SECTIONS
+    document.querySelectorAll('[data-vanish-scene]').forEach((frame) => {
+      const section = frame.closest('section');
+      if (!section) return;
+
+      // Materialize smoothly as section enters from bottom (reaches full opacity: 1 well before top)
+      gsap.fromTo(
+        frame,
+        { y: 42, scale: 0.975, opacity: 0.25, filter: 'blur(5px)' },
+        {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          filter: 'blur(0px)',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 96%',
+            end: 'top 46%',
+            scrub: 0.65,
+          },
+        }
+      );
+
+      // Vanish out gracefully as section leaves upward out of the viewport
+      gsap.to(frame, {
+        y: -48,
+        scale: 0.955,
+        opacity: 0.1,
+        filter: 'blur(6px)',
+        ease: 'none',
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: section,
+          start: 'bottom 58%',
+          end: 'bottom 4%',
+          scrub: 0.7,
+        },
+      });
+    });
+
+    // Final Contact Monolith: materialize smoothly into full focus and stay solid at page end
+    const finalFrame = document.querySelector('[data-vanish-final]');
+    if (finalFrame) {
+      gsap.fromTo(
+        finalFrame,
+        { y: 46, scale: 0.965, opacity: 0.2, filter: 'blur(6px)' },
+        {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          filter: 'blur(0px)',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#contacto',
+            start: 'top 96%',
+            end: 'top 40%',
+            scrub: 0.65,
+          },
+        }
+      );
+    }
+
+    // ScrollTrigger clip-path curtain choreography on project stages
     document.querySelectorAll('[data-curtain]').forEach((stage) => {
       gsap.fromTo(
         stage,
-        { clipPath: 'inset(9% 0% 0% 0%)', y: 24 },
+        { clipPath: 'inset(9% 0% 0% 0%)', y: 22 },
         {
           clipPath: 'inset(0% 0% 0% 0%)',
           y: 0,
@@ -358,36 +488,21 @@
           scrollTrigger: {
             trigger: stage,
             start: 'top 92%',
-            end: 'top 44%',
+            end: 'top 48%',
             scrub: 0.65,
           },
         }
       );
     });
 
-    // Subtle kinetic vertical slide on ledger blocks & cert items (never opacity: 0)
-    document.querySelectorAll('[data-reveal]').forEach((el) => {
-      gsap.from(el, {
-        y: 22,
-        duration: 0.65,
-        ease: 'power3.out',
-        clearProps: 'transform',
-        scrollTrigger: {
-          trigger: el,
-          start: 'top 90%',
-          once: true,
-        },
-      });
-    });
-
-    // Active nav tracking across sections
+    // Active nav & adaptive header tone tracking across sections
     sections.forEach((sec) => {
       const id = sec.dataset.section;
       if (!id) return;
       ScrollTrigger.create({
         trigger: sec,
-        start: 'top 45%',
-        end: 'bottom 45%',
+        start: 'top 35%',
+        end: 'bottom 35%',
         onEnter: () => setActiveNav(id),
         onEnterBack: () => setActiveNav(id),
       });
@@ -397,7 +512,6 @@
       ScrollTrigger.refresh();
     });
   } else if ('IntersectionObserver' in window) {
-    // Fallback active nav observer under reduced-motion or no-GSAP
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -406,7 +520,7 @@
           }
         });
       },
-      { rootMargin: '-35% 0px -55% 0px' }
+      { rootMargin: '-30% 0px -55% 0px' }
     );
     sections.forEach((sec) => obs.observe(sec));
   }
