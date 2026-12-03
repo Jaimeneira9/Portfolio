@@ -12,7 +12,7 @@ export interface MobileNavLinkItem {
 export const SITE_META = {
   title: 'Jaime Neira Azor — Ingeniería Agéntica, Backend & Datos',
   description:
-    'Portfolio de Jaime Neira Azor (Langreo, Asturias). Ingeniería agéntica en producción (SDD, Engram, MCP, Agent Skills, Multi-Harness, Agent Loops, CI/CD), Backend Python/FastAPI/Django, Java/Spring Boot, Datos y DevOps.',
+    'Portfolio de Jaime Neira Azor (Langreo, Asturias). Ingeniería agéntica en producción (Specs vivas / ODD, Engram, MCP, Agent Skills, Multi-Harness, Agent Loops, CI/CD), Backend Python/FastAPI/Django, Java/Spring Boot, Datos y DevOps.',
   themeColor: '#1b43ff',
   cvUrl: '/CV_Jaime_Neira_Azor.pdf',
   email: 'jaimeneiraazor@gmail.com',
@@ -38,7 +38,7 @@ export const MOBILE_NAV_LINKS: readonly MobileNavLinkItem[] = [
 ];
 
 export const HERO_RIBBON_ITEMS: readonly string[] = [
-  'SPEC-DRIVEN DEVELOPMENT',
+  'SPEC-DRIVEN · ODD',
   'ENGRAM MEMORY',
   'MODEL CONTEXT PROTOCOL',
   'AGENT SKILLS',
@@ -46,7 +46,7 @@ export const HERO_RIBBON_ITEMS: readonly string[] = [
   'LLM-AS-A-JUDGE',
   'GITHUB ACTIONS CI/CD',
   'FASTAPI · JAVA · DOCKER · VPS',
-  'SPEC-DRIVEN DEVELOPMENT',
+  'SPEC-DRIVEN · ODD',
   'ENGRAM MEMORY',
   'MODEL CONTEXT PROTOCOL',
   'AGENT SKILLS',

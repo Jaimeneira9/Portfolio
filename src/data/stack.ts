@@ -26,8 +26,8 @@ export const STACK_ITEMS: readonly StackItem[] = [
   {
     category: 'agentic',
     tag: 'AGÉNTICO',
-    title: 'SDD & Engram',
-    description: 'Flujo explore → verify guiado por specs y memoria persistente entre sesiones.',
+    title: 'Specs Vivas & Engram',
+    description: 'Organic Driven Development (ODD): entrega proporcional al riesgo y memoria persistente.',
   },
   {
     category: 'agentic',

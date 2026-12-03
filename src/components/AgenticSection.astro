@@ -67,36 +67,37 @@ const firstLayer = AGENTIC_LAYERS[0];
                 </g>
               </svg>
 
-              <!-- SVG 02: Spec-Driven Development + Engram -->
+              <!-- SVG 02: Organic Driven Development (ODD) + Engram -->
               <svg class="schematic-svg" data-schematic="1" viewBox="0 0 460 320" role="img" aria-label={AGENTIC_LAYERS[1].schematic.ariaLabel}>
                 <g class="svg-grid" stroke="currentColor" stroke-width="0.6" opacity="0.14">
                   <path d="M0 64H460 M0 128H460 M0 192H460 M0 256H460" />
                 </g>
                 <g fill="none" stroke="currentColor" stroke-width="1.3">
-                  <rect x="18" y="42" width="94" height="44" class="svg-box" />
-                  <rect x="128" y="42" width="94" height="44" class="svg-box" />
-                  <rect x="238" y="42" width="94" height="44" class="svg-box svg-box--accent" />
-                  <rect x="348" y="42" width="94" height="44" class="svg-box" />
+                  <rect x="18" y="32" width="124" height="48" class="svg-box" />
+                  <rect x="168" y="32" width="136" height="48" class="svg-box svg-box--accent" />
+                  <rect x="330" y="32" width="112" height="48" class="svg-box" />
 
-                  <rect x="70" y="130" width="102" height="46" class="svg-box" />
-                  <rect x="192" y="130" width="102" height="46" class="svg-box svg-box--accent" />
-                  <rect x="314" y="130" width="106" height="46" class="svg-box svg-box--signal" />
+                  <rect x="18" y="124" width="196" height="54" class="svg-box svg-box--accent" />
+                  <rect x="244" y="124" width="198" height="54" class="svg-box svg-box--signal" />
 
                   <rect x="18" y="226" width="424" height="58" class="svg-box svg-box--accent" />
 
-                  <path class="svg-wire" d="M112 64 H128 M222 64 H238 M332 64 H348 M395 86 V108 H121 V130 M172 153 H192 M294 153 H314" />
-                  <path class="svg-wire" stroke-dasharray="4 4" d="M65 226 V86 M285 226 V176 M367 226 V176" />
+                  <path class="svg-wire" d="M142 56 H168 M304 56 H330 M236 80 V102 H116 V124 M386 80 V102 H236 M214 151 H244" />
+                  <path class="svg-wire" stroke-dasharray="4 4" d="M116 226 V178 M343 226 V178" />
                 </g>
                 <g class="svg-labels" fill="currentColor" font-family="IBM Plex Mono, monospace" font-size="10">
-                  <text x="32" y="68">1. EXPLORE</text>
-                  <text x="140" y="68">2. PROPOSE</text>
-                  <text x="258" y="68">3. SPEC</text>
-                  <text x="362" y="68">4. DESIGN</text>
-                  <text x="88" y="157">5. TASKS</text>
-                  <text x="210" y="157">6. APPLY</text>
-                  <text x="331" y="157">7. VERIFY</text>
-                  <text x="34" y="251">ENGRAM // MEMORIA PERSISTENTE ENTRE SESIONES</text>
-                  <text x="34" y="270" opacity="0.7">decisiones · bugs resueltos · contexto de dominio · cero pérdida</text>
+                  <text x="28" y="52">1. EXPLORAR</text>
+                  <text x="28" y="68" opacity="0.7">código + alcance</text>
+                  <text x="178" y="52">2. TAMAÑO / RIESGO</text>
+                  <text x="178" y="68" opacity="0.7">inline vs spec viva</text>
+                  <text x="340" y="52">3. SPEC VIVA</text>
+                  <text x="340" y="68" opacity="0.7">S# + tasks + log</text>
+                  <text x="30" y="147">4. WORK-UNITS (TDD)</text>
+                  <text x="30" y="164" opacity="0.7">inline o delegación acotada</text>
+                  <text x="256" y="147">5. VERIFY GATE</text>
+                  <text x="256" y="164" opacity="0.7">checks + review según riesgo</text>
+                  <text x="30" y="251">ENGRAM // MEMORIA PERSISTENTE + ESPEJO DE SPECS</text>
+                  <text x="30" y="270" opacity="0.7">decisiones · bugs resueltos · contexto cross-harness · cero pérdida</text>
                 </g>
               </svg>
 
@@ -138,8 +139,8 @@ const firstLayer = AGENTIC_LAYERS[0];
                   <path class="svg-wire" d="M212 68 H240 V128 H266 M212 158 H266 M212 248 H240 V192 H266" />
                 </g>
                 <g class="svg-labels" fill="currentColor" font-family="IBM Plex Mono, monospace" font-size="10">
-                  <text x="42" y="58">SKILL // SDD-VERIFY</text>
-                  <text x="42" y="78" opacity="0.7">SKILL.md + checklist</text>
+                  <text x="42" y="58">SKILL // JUDGMENT-DAY</text>
+                  <text x="42" y="78" opacity="0.7">dual review adversarial</text>
                   <text x="42" y="148">SKILL // SEC-AUDIT</text>
                   <text x="42" y="168" opacity="0.7">RLS + OWASP rules</text>
                   <text x="42" y="238">SKILL // DEPLOY-VPS</text>
