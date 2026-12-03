@@ -561,10 +561,12 @@ body.nav-on-ice .scroll-vernier__bar {
 
 .hero__lead {
   margin: 0;
+  max-width: 54ch;
   font-family: var(--font-serif);
   font-size: clamp(1.16rem, 1.65vw, 1.44rem);
-  line-height: 1.48;
+  line-height: 1.5;
   color: rgba(246, 243, 236, 0.92);
+  text-wrap: pretty;
 }
 
 .hero__lead strong {
