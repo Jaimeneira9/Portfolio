@@ -1,0 +1,65 @@
+---
+import { TRAJECTORY_DATA } from '../data/trajectory';
+
+const { experience, education } = TRAJECTORY_DATA;
+---
+
+<section class="chapter chapter--ultramarine" id="trayectoria" data-section="trayectoria" data-theme-tone="cobalt" aria-labelledby="career-heading">
+  <div class="container scene-frame" data-vanish-scene>
+    <div class="chapter-head">
+      <div>
+        <p class="eyebrow eyebrow--cobalt">{TRAJECTORY_DATA.eyebrow}</p>
+        <h2 class="chapter-title" id="career-heading" set:html={TRAJECTORY_DATA.headingHtml} />
+      </div>
+      <p class="chapter-lead">{TRAJECTORY_DATA.lead}</p>
+    </div>
+
+    <div class="ledger-split">
+      <!-- Experiencia Profesional -->
+      <article class="ledger-block" data-reveal>
+        <div class="ledger-block__head">
+          <span>{TRAJECTORY_DATA.experienceHeadLeft}</span>
+          <span>{TRAJECTORY_DATA.experienceHeadRight}</span>
+        </div>
+
+        <div class="exp-entry">
+          <div class="exp-entry__top">
+            <span class="exp-entry__period">{experience.period}</span>
+            <span class="exp-entry__type">{experience.type}</span>
+          </div>
+          <h3 class="exp-entry__role">{experience.role}</h3>
+          <p class="exp-entry__org">{experience.org}</p>
+          <p class="exp-entry__summary">{experience.summary}</p>
+          <ul class="exp-entry__bullets">
+            {experience.bulletsHtml.map((bullet) => (
+              <li set:html={bullet} />
+            ))}
+          </ul>
+        </div>
+      </article>
+
+      <!-- Formación Académica -->
+      <article class="ledger-block" data-reveal>
+        <div class="ledger-block__head">
+          <span>{TRAJECTORY_DATA.educationHeadLeft}</span>
+          <span>{TRAJECTORY_DATA.educationHeadRight}</span>
+        </div>
+
+        <ol class="edu-timeline">
+          {education.map((item) => (
+            <li class:list={['edu-row', { 'edu-row--active': item.isActive }]}>
+              <div class="edu-row__date">
+                <span>{item.period}</span>
+                {item.badge && <em>{item.badge}</em>}
+              </div>
+              <div class="edu-row__body">
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </article>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,299 @@
+---
+import { AGENTIC_LAYERS } from '../data/agentic';
+
+const firstLayer = AGENTIC_LAYERS[0];
+---
+
+<section class="agentic" id="agentica" data-section="agentica" data-theme-tone="cobalt" aria-labelledby="agentic-heading">
+  <div class="agentic__stage" id="agentic-stage">
+    <div class="container agentic__inner scene-frame" data-vanish-agentic>
+      <!-- Top Architectural Header inside pinned stage -->
+      <div class="agentic__top">
+        <div>
+          <p class="eyebrow eyebrow--cobalt">01 · PROPUESTA DIFERENCIAL — JUSTO DESPUÉS DEL NOMBRE</p>
+          <h2 class="agentic__heading" id="agentic-heading">
+            Desarrollo agéntico <em>en producción.</em>
+          </h2>
+        </div>
+        <div class="agentic__status-readout">
+          <span class="agentic__counter-label">CAPA ACTIVA</span>
+          <div class="agentic__counter" aria-live="polite">
+            <span id="agentic-current-num">01</span><span class="agentic__counter-total"> / 07</span>
+          </div>
+          <div class="agentic__progress-track" aria-hidden="true">
+            <div class="agentic__progress-fill" id="agentic-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Split Blueprint Machine: Left Visual Schematic + Right Editorial Plate -->
+      <div class="agentic__machine">
+        <!-- LEFT: Live Architectural Schematic Viewport -->
+        <div class="agentic__schematic-col">
+          <div class="schematic-frame">
+            <div class="schematic-frame__head">
+              <span id="schematic-code">{firstLayer.schematic.code}</span>
+              <span id="schematic-tag">{firstLayer.schematic.initialTag}</span>
+            </div>
+
+            <div class="schematic-canvas" id="schematic-canvas">
+              <!-- SVG 01: Producción Agéntica -->
+              <svg class="schematic-svg is-active" data-schematic="0" viewBox="0 0 460 320" role="img" aria-label={AGENTIC_LAYERS[0].schematic.ariaLabel}>
+                <g class="svg-grid" stroke="currentColor" stroke-width="0.6" opacity="0.16">
+                  <path d="M0 40H460 M0 80H460 M0 120H460 M0 160H460 M0 200H460 M0 240H460 M0 280H460" />
+                  <path d="M46 0V320 M115 0V320 M184 0V320 M253 0V320 M322 0V320 M391 0V320" />
+                </g>
+                <g fill="none" stroke="currentColor" stroke-width="1.3">
+                  <rect x="26" y="34" width="128" height="58" class="svg-box" />
+                  <rect x="192" y="34" width="112" height="58" class="svg-box svg-box--accent" />
+                  <rect x="336" y="34" width="100" height="58" class="svg-box" />
+                  <rect x="64" y="138" width="144" height="62" class="svg-box svg-box--accent" />
+                  <rect x="252" y="138" width="160" height="62" class="svg-box" />
+                  <rect x="112" y="238" width="236" height="50" class="svg-box svg-box--signal" />
+                  <path class="svg-wire" d="M154 63 H192 M304 63 H336 M248 92 V116 H136 V138 M208 169 H252 M332 200 V218 H230 V238" />
+                </g>
+                <g class="svg-labels" fill="currentColor" font-family="IBM Plex Mono, monospace" font-size="10">
+                  <text x="38" y="57">01. ARQUITECTO</text>
+                  <text x="38" y="74" opacity="0.65">objetivo + límites</text>
+                  <text x="204" y="57">02. SPEC</text>
+                  <text x="204" y="74" opacity="0.75">fuente verdad</text>
+                  <text x="348" y="57">03. MEMORIA</text>
+                  <text x="348" y="74" opacity="0.65">Engram</text>
+                  <text x="76" y="162">04. RUNTIME AGÉNTICO</text>
+                  <text x="76" y="180" opacity="0.75">tools · skills · mcp</text>
+                  <text x="264" y="162">05. GATE VERIFICACIÓN</text>
+                  <text x="264" y="180" opacity="0.65">tests · lint · review</text>
+                  <text x="128" y="268">06. PRODUCCIÓN — DOCKER / VPS / NGINX</text>
+                </g>
+              </svg>
+
+              <!-- SVG 02: Spec-Driven Development + Engram -->
+              <svg class="schematic-svg" data-schematic="1" viewBox="0 0 460 320" role="img" aria-label={AGENTIC_LAYERS[1].schematic.ariaLabel}>
+                <g class="svg-grid" stroke="currentColor" stroke-width="0.6" opacity="0.14">
+                  <path d="M0 64H460 M0 128H460 M0 192H460 M0 256H460" />
+                </g>
+                <g fill="none" stroke="currentColor" stroke-width="1.3">
+                  <rect x="18" y="42" width="94" height="44" class="svg-box" />
+                  <rect x="128" y="42" width="94" height="44" class="svg-box" />
+                  <rect x="238" y="42" width="94" height="44" class="svg-box svg-box--accent" />
+                  <rect x="348" y="42" width="94" height="44" class="svg-box" />
+
+                  <rect x="70" y="130" width="102" height="46" class="svg-box" />
+                  <rect x="192" y="130" width="102" height="46" class="svg-box svg-box--accent" />
+                  <rect x="314" y="130" width="106" height="46" class="svg-box svg-box--signal" />
+
+                  <rect x="18" y="226" width="424" height="58" class="svg-box svg-box--accent" />
+
+                  <path class="svg-wire" d="M112 64 H128 M222 64 H238 M332 64 H348 M395 86 V108 H121 V130 M172 153 H192 M294 153 H314" />
+                  <path class="svg-wire" stroke-dasharray="4 4" d="M65 226 V86 M285 226 V176 M367 226 V176" />
+                </g>
+                <g class="svg-labels" fill="currentColor" font-family="IBM Plex Mono, monospace" font-size="10">
+                  <text x="32" y="68">1. EXPLORE</text>
+                  <text x="140" y="68">2. PROPOSE</text>
+                  <text x="258" y="68">3. SPEC</text>
+                  <text x="362" y="68">4. DESIGN</text>
+                  <text x="88" y="157">5. TASKS</text>
+                  <text x="210" y="157">6. APPLY</text>
+                  <text x="331" y="157">7. VERIFY</text>
+                  <text x="34" y="251">ENGRAM // MEMORIA PERSISTENTE ENTRE SESIONES</text>
+                  <text x="34" y="270" opacity="0.7">decisiones · bugs resueltos · contexto de dominio · cero pérdida</text>
+                </g>
+              </svg>
+
+              <!-- SVG 03: MCP Model Context Protocol -->
+              <svg class="schematic-svg" data-schematic="2" viewBox="0 0 460 320" role="img" aria-label={AGENTIC_LAYERS[2].schematic.ariaLabel}>
+                <g fill="none" stroke="currentColor" stroke-width="1.3">
+                  <rect x="24" y="110" width="116" height="96" class="svg-box svg-box--accent" />
+                  <rect x="182" y="128" width="96" height="60" class="svg-box svg-box--signal" />
+                  <rect x="318" y="24" width="122" height="52" class="svg-box" />
+                  <rect x="318" y="96" width="122" height="52" class="svg-box" />
+                  <rect x="318" y="168" width="122" height="52" class="svg-box" />
+                  <rect x="318" y="240" width="122" height="52" class="svg-box" />
+                  <path class="svg-wire" d="M140 158 H182 M278 142 L318 50 M278 152 L318 122 M278 164 L318 194 M278 174 L318 266" />
+                </g>
+                <g class="svg-labels" fill="currentColor" font-family="IBM Plex Mono, monospace" font-size="10">
+                  <text x="38" y="144">AGENT HOST</text>
+                  <text x="38" y="164" opacity="0.7">Claude / OpenCode</text>
+                  <text x="38" y="182" opacity="0.7">Antigravity / T3</text>
+                  <text x="195" y="155">MCP BUS</text>
+                  <text x="195" y="173" opacity="0.75">JSON-RPC</text>
+                  <text x="330" y="48">MCP: POSTGRES</text>
+                  <text x="330" y="64" opacity="0.65">schemas + queries</text>
+                  <text x="330" y="120">MCP: GITHUB</text>
+                  <text x="330" y="136" opacity="0.65">PRs + CI logs</text>
+                  <text x="330" y="192">MCP: ENGRAM</text>
+                  <text x="330" y="208" opacity="0.65">memoria grafo</text>
+                  <text x="330" y="264">MCP: CUSTOM API</text>
+                  <text x="330" y="280" opacity="0.65">tools + resources</text>
+                </g>
+              </svg>
+
+              <!-- SVG 04: Agent Skills -->
+              <svg class="schematic-svg" data-schematic="3" viewBox="0 0 460 320" role="img" aria-label={AGENTIC_LAYERS[3].schematic.ariaLabel}>
+                <g fill="none" stroke="currentColor" stroke-width="1.3">
+                  <rect x="28" y="32" width="184" height="72" class="svg-box svg-box--accent" />
+                  <rect x="28" y="122" width="184" height="72" class="svg-box" />
+                  <rect x="28" y="212" width="184" height="72" class="svg-box" />
+                  <rect x="266" y="78" width="166" height="162" class="svg-box svg-box--signal" />
+                  <path class="svg-wire" d="M212 68 H240 V128 H266 M212 158 H266 M212 248 H240 V192 H266" />
+                </g>
+                <g class="svg-labels" fill="currentColor" font-family="IBM Plex Mono, monospace" font-size="10">
+                  <text x="42" y="58">SKILL // SDD-VERIFY</text>
+                  <text x="42" y="78" opacity="0.7">SKILL.md + checklist</text>
+                  <text x="42" y="148">SKILL // SEC-AUDIT</text>
+                  <text x="42" y="168" opacity="0.7">RLS + OWASP rules</text>
+                  <text x="42" y="238">SKILL // DEPLOY-VPS</text>
+                  <text x="42" y="258" opacity="0.7">Docker + Nginx + SSL</text>
+                  <text x="282" y="114">CONTEXTO ACTIVO</text>
+                  <text x="282" y="138" opacity="0.75">carga bajo demanda</text>
+                  <text x="282" y="160" opacity="0.75">convenciones vivas</text>
+                  <text x="282" y="182" opacity="0.75">workflows ejecutables</text>
+                  <text x="282" y="212">→ ZERO DRIFT</text>
+                </g>
+              </svg>
+
+              <!-- SVG 05: Multi-Harness Mastery -->
+              <svg class="schematic-svg" data-schematic="4" viewBox="0 0 460 320" role="img" aria-label={AGENTIC_LAYERS[4].schematic.ariaLabel}>
+                <g fill="none" stroke="currentColor" stroke-width="1.3">
+                  <rect x="22" y="26" width="194" height="54" class="svg-box svg-box--accent" />
+                  <rect x="244" y="26" width="194" height="54" class="svg-box" />
+                  <rect x="22" y="96" width="194" height="54" class="svg-box" />
+                  <rect x="244" y="96" width="194" height="54" class="svg-box svg-box--accent" />
+
+                  <rect x="22" y="198" width="128" height="84" class="svg-box svg-box--signal" />
+                  <rect x="166" y="198" width="128" height="84" class="svg-box svg-box--signal" />
+                  <rect x="310" y="198" width="128" height="84" class="svg-box svg-box--signal" />
+
+                  <path class="svg-wire" d="M119 150 V174 H341 V150 M230 174 V198 M86 174 V198 M374 174 V198" />
+                </g>
+                <g class="svg-labels" fill="currentColor" font-family="IBM Plex Mono, monospace" font-size="10">
+                  <text x="36" y="50">01. CLAUDE CODE</text>
+                  <text x="36" y="67" opacity="0.7">CLI + hooks + subagents</text>
+                  <text x="258" y="50">02. OPENCODE</text>
+                  <text x="258" y="67" opacity="0.7">multi-model + TUI</text>
+                  <text x="36" y="120">03. ANTIGRAVITY</text>
+                  <text x="36" y="137" opacity="0.7">agentic workspace</text>
+                  <text x="258" y="120">04. T3 CODE</text>
+                  <text x="258" y="137" opacity="0.7">worktrees + orchestrator</text>
+                  <text x="34" y="228">SUBAGENTE A</text>
+                  <text x="34" y="248" opacity="0.7">contexto aislado</text>
+                  <text x="34" y="266" opacity="0.7">research / spec</text>
+                  <text x="178" y="228">SUBAGENTE B</text>
+                  <text x="178" y="248" opacity="0.7">contexto aislado</text>
+                  <text x="178" y="266" opacity="0.7">implementación</text>
+                  <text x="322" y="228">SUBAGENTE C</text>
+                  <text x="322" y="248" opacity="0.7">contexto aislado</text>
+                  <text x="322" y="266" opacity="0.7">tests / review</text>
+                </g>
+              </svg>
+
+              <!-- SVG 06: Agent Loops + LLM-as-a-Judge -->
+              <svg class="schematic-svg" data-schematic="5" viewBox="0 0 460 320" role="img" aria-label={AGENTIC_LAYERS[5].schematic.ariaLabel}>
+                <g fill="none" stroke="currentColor" stroke-width="1.3">
+                  <circle cx="230" cy="158" r="106" stroke-dasharray="5 5" opacity="0.35" />
+                  <rect x="164" y="22" width="132" height="44" class="svg-box svg-box--accent" />
+                  <rect x="312" y="136" width="130" height="46" class="svg-box" />
+                  <rect x="150" y="248" width="160" height="46" class="svg-box svg-box--signal" />
+                  <rect x="18" y="136" width="130" height="46" class="svg-box" />
+                  <rect x="176" y="134" width="108" height="50" class="svg-box svg-box--accent" />
+                  <path class="svg-wire" d="M296 44 H377 V136 M377 182 V271 H310 M150 271 H83 V182 M83 136 V44 H164" />
+                </g>
+                <g class="svg-labels" fill="currentColor" font-family="IBM Plex Mono, monospace" font-size="10">
+                  <text x="184" y="48">1. EJECUTAR</text>
+                  <text x="326" y="163">2. VERIFICAR</text>
+                  <text x="164" y="275">3. LLM-AS-A-JUDGE</text>
+                  <text x="34" y="163">4. REFINAR</text>
+                  <text x="194" y="156">CONTROL</text>
+                  <text x="194" y="172">HUMANO</text>
+                </g>
+              </svg>
+
+              <!-- SVG 07: CI/CD Agéntico + GitHub Actions -->
+              <svg class="schematic-svg" data-schematic="6" viewBox="0 0 460 320" role="img" aria-label={AGENTIC_LAYERS[6].schematic.ariaLabel}>
+                <g fill="none" stroke="currentColor" stroke-width="1.3">
+                  <rect x="24" y="34" width="184" height="54" class="svg-box svg-box--accent" />
+                  <rect x="252" y="34" width="184" height="54" class="svg-box" />
+                  <rect x="24" y="132" width="184" height="54" class="svg-box svg-box--signal" />
+                  <rect x="252" y="132" width="184" height="54" class="svg-box" />
+                  <rect x="24" y="232" width="412" height="56" class="svg-box svg-box--accent" />
+                  <path class="svg-wire" d="M208 61 H252 M344 88 V110 H116 V132 M208 159 H252 M344 186 V210 H230 V232" />
+                </g>
+                <g class="svg-labels" fill="currentColor" font-family="IBM Plex Mono, monospace" font-size="10">
+                  <text x="38" y="58">01. AGENT PR</text>
+                  <text x="38" y="75" opacity="0.7">diff acotado + spec ref</text>
+                  <text x="266" y="58">02. GITHUB ACTIONS</text>
+                  <text x="266" y="75" opacity="0.7">pytest / Vitest / build</text>
+                  <text x="38" y="156">03. SECURITY REVIEW</text>
+                  <text x="38" y="173" opacity="0.7">secrets · RLS · CVEs</text>
+                  <text x="266" y="156">04. MERGE MAIN</text>
+                  <text x="266" y="173" opacity="0.7">gate verde obligatorio</text>
+                  <text x="40" y="264">05. DEPLOY CONTINUO → DOCKER · VPS LINUX · NGINX · SSL</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="schematic-frame__foot">
+              <span id="schematic-cmd">{firstLayer.schematic.cmd}</span>
+              <span>SCROLL / CLICK</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: 7 Architectural Specification Plates -->
+        <div class="agentic__plates" id="agentic-plates">
+          {AGENTIC_LAYERS.map((layer) => (
+            <article class:list={['agentic-plate', { 'is-active': layer.index === 0 }]} data-plate={layer.index}>
+              <div class="agentic-plate__meta">
+                <span class="agentic-plate__num">{layer.number}</span>
+                <span class="agentic-plate__cat">{layer.category}</span>
+              </div>
+              <h3 class="agentic-plate__title" set:html={layer.titleHtml} />
+              <p class="agentic-plate__desc" set:html={layer.descriptionHtml} />
+
+              {layer.chips && layer.chipsKind === 'sdd' && (
+                <div class="sdd-chain" aria-label={layer.chipsAriaLabel}>
+                  {layer.chips.map((chip) => (
+                    <span>{chip}</span>
+                  ))}
+                </div>
+              )}
+
+              {layer.chips && layer.chipsKind === 'harness' && (
+                <div class="harness-matrix">
+                  {layer.chips.map((chip) => (
+                    <span>{chip}</span>
+                  ))}
+                </div>
+              )}
+
+              <dl class="agentic-plate__specs">
+                {layer.specs.map((spec) => (
+                  <div>
+                    <dt>{spec.term}</dt>
+                    <dd set:html={spec.detailHtml} />
+                  </div>
+                ))}
+              </dl>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <!-- Direct Interactive 7-Pillar Selector Rail -->
+      <div class="agentic__rail" role="tablist" aria-label="Navegar entre los 7 pilares de ingeniería agéntica">
+        {AGENTIC_LAYERS.map((layer) => (
+          <button
+            type="button"
+            class:list={['agentic-tab', { 'is-active': layer.index === 0 }]}
+            role="tab"
+            aria-selected={layer.index === 0 ? 'true' : 'false'}
+            data-agentic-tab={layer.index}
+          >
+            <span>{layer.tabNum}</span>
+            <strong>{layer.tabLabel}</strong>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

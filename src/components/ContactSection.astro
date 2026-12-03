@@ -1,0 +1,46 @@
+---
+import { CONTACT_DATA } from '../data/contact';
+---
+
+<section class="contact" id="contacto" data-section="contacto" data-theme-tone="cobalt" aria-labelledby="contact-heading">
+  <div class="container scene-frame" data-vanish-final>
+    <div class="contact__top">
+      <p class="eyebrow eyebrow--light">{CONTACT_DATA.eyebrow}</p>
+      <h2 class="contact__headline" id="contact-heading" set:html={CONTACT_DATA.headlineHtml} />
+      <p class="contact__copy" set:html={CONTACT_DATA.copyHtml} />
+    </div>
+
+    <div class="contact__email-bar">
+      <a href={`mailto:${CONTACT_DATA.email}`} class="contact__mail-link">{CONTACT_DATA.email}</a>
+      <div class="contact__mail-actions">
+        <a href={`mailto:${CONTACT_DATA.email}`} class="btn-arch btn-arch--paper">Escribir email ↗</a>
+        <button
+          type="button"
+          class="btn-arch btn-arch--outline-light"
+          id="contact-copy-btn"
+          data-copy-email={CONTACT_DATA.email}
+        >
+          Copiar email
+        </button>
+      </div>
+    </div>
+
+    <div class="contact__channels">
+      {CONTACT_DATA.channels.map((channel) => (
+        <a href={channel.href} target="_blank" rel="noopener" class="channel-cell">
+          <span class="channel-cell__k">{channel.kicker}</span>
+          <strong>{channel.title}</strong>
+          <span class="channel-cell__v">{channel.value}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<footer class="colophon">
+  <div class="container colophon__inner">
+    {CONTACT_DATA.colophon.map((line) => (
+      <span>{line}</span>
+    ))}
+  </div>
+</footer>

@@ -1,0 +1,54 @@
+---
+import {
+  JN_LOGO_BRACKETS,
+  JN_LOGO_FACETS,
+  JN_LOGO_PALETTE,
+  JN_LOGO_VIEWBOX,
+  pointsToSvgAttr,
+} from '../data/jnLogo';
+
+interface Props {
+  class?: string;
+  withBackdrop?: boolean;
+  ariaHidden?: boolean;
+  label?: string;
+}
+
+const {
+  class: className = '',
+  withBackdrop = true,
+  ariaHidden = true,
+  label,
+} = Astro.props;
+
+const diamondFacets = JN_LOGO_FACETS.slice(0, 6);
+const letterFacets = JN_LOGO_FACETS.slice(6);
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox={JN_LOGO_VIEWBOX}
+  class={className}
+  aria-hidden={ariaHidden ? 'true' : undefined}
+  role={ariaHidden ? undefined : 'img'}
+  aria-label={ariaHidden ? undefined : label}
+  focusable="false"
+>
+  {withBackdrop && <rect width="512" height="512" rx="96" fill={JN_LOGO_PALETTE.background} />}
+  <g stroke={JN_LOGO_PALETTE.stroke} stroke-width="11" stroke-linejoin="round" stroke-linecap="round">
+    {diamondFacets.map((facet) => (
+      <polygon points={pointsToSvgAttr(facet.points)} fill={JN_LOGO_PALETTE[facet.tone]} />
+    ))}
+    {JN_LOGO_BRACKETS.map((bracket) => (
+      <polyline
+        points={pointsToSvgAttr(bracket.points)}
+        fill="none"
+        stroke={JN_LOGO_PALETTE.bracket}
+        stroke-width="15"
+      />
+    ))}
+    {letterFacets.map((facet) => (
+      <polygon points={pointsToSvgAttr(facet.points)} fill={JN_LOGO_PALETTE[facet.tone]} />
+    ))}
+  </g>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="96" fill="#1b43ff" />
+  <g stroke="#061047" stroke-width="11" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="256,42 292,63 256,84 220,63" fill="#f6f3ec" />
+    <polygon points="220,63 256,84 256,122 220,101" fill="#a9c4ff" />
+    <polygon points="256,84 292,63 292,101 256,122" fill="#08155c" />
+
+    <polygon points="256,390 292,411 256,432 220,411" fill="#f6f3ec" />
+    <polygon points="220,411 256,432 256,470 220,449" fill="#a9c4ff" />
+    <polygon points="256,432 292,411 292,449 256,470" fill="#08155c" />
+
+    <polyline points="220,82 110,145 110,185" fill="none" stroke="#ffe08a" stroke-width="15" />
+    <polyline points="292,82 402,145 402,185" fill="none" stroke="#ffe08a" stroke-width="15" />
+    <polyline points="220,430 110,367 110,327" fill="none" stroke="#ffe08a" stroke-width="15" />
+    <polyline points="292,430 402,367 402,327" fill="none" stroke="#ffe08a" stroke-width="15" />
+
+    <polygon points="184,132 224,155 184,178 144,155" fill="#f6f3ec" />
+    <polygon points="184,178 224,155 224,335 184,358" fill="#08155c" />
+    <polygon points="104,265 144,242 184,265 144,288" fill="#f6f3ec" />
+    <polygon points="104,265 144,288 144,335 104,312" fill="#a9c4ff" />
+    <polygon points="144,288 184,311 184,358 144,335" fill="#a9c4ff" />
+    <polygon points="104,312 184,358 184,392 104,346" fill="#08155c" />
+
+    <polygon points="264,145 300,166 264,187 228,166" fill="#f6f3ec" />
+    <polygon points="228,166 264,187 264,365 228,344" fill="#a9c4ff" />
+    <polygon points="264,187 300,166 300,344 264,365" fill="#08155c" />
+
+    <polygon points="264,187 300,166 376,275 340,296" fill="#f6f3ec" />
+    <polygon points="264,187 340,296 340,345 264,236" fill="#a9c4ff" />
+
+    <polygon points="376,145 412,166 376,187 340,166" fill="#f6f3ec" />
+    <polygon points="340,166 376,187 376,365 340,344" fill="#a9c4ff" />
+    <polygon points="376,187 412,166 412,344 376,365" fill="#08155c" />
+  </g>
+</svg>
