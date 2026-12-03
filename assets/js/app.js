@@ -168,13 +168,14 @@
   window.requestAnimationFrame(() => setActiveNav('inicio', true));
 
   /* ========================================================================
-     3. CHAPTER 01 · AGENTIC ENGINEERING DRAFTING MACHINE (PIN + SCRUB)
+     3. CHAPTER 01 · AGENTIC ENGINEERING DRAFTING MACHINE (PIN + RACE-FREE)
      ======================================================================== */
   const agenticSection = document.getElementById('agentica');
   const agenticStage = document.getElementById('agentic-stage');
   const agenticPlates = Array.from(document.querySelectorAll('.agentic-plate[data-plate]'));
   const agenticTabs = Array.from(document.querySelectorAll('.agentic-tab[data-agentic-tab]'));
   const schematicSvgs = Array.from(document.querySelectorAll('.schematic-svg[data-schematic]'));
+  const allSvgWires = Array.from(document.querySelectorAll('.schematic-svg .svg-wire'));
   const agenticCounterNum = document.getElementById('agentic-current-num');
   const agenticProgressFill = document.getElementById('agentic-progress-fill');
   const schematicCode = document.getElementById('schematic-code');
@@ -219,27 +220,104 @@
     },
   ];
 
-  let activePillar = 0;
+  let activePillar = -1;
   let agenticScrollTrigger = null;
+  let tabScrollLock = false;
+  let tabLockTimer = null;
+  let smoothScrollTween = null;
+
+  function cancelSmoothScroll() {
+    if (smoothScrollTween) {
+      smoothScrollTween.kill();
+      smoothScrollTween = null;
+    }
+    tabScrollLock = false;
+    if (tabLockTimer) {
+      window.clearTimeout(tabLockTimer);
+      tabLockTimer = null;
+    }
+  }
+
+  window.addEventListener('wheel', cancelSmoothScroll, { passive: true });
+  window.addEventListener('touchstart', cancelSmoothScroll, { passive: true });
+
+  function smoothScrollToY(targetY, duration = 0.55, onDone) {
+    cancelSmoothScroll();
+    const clampedY = Math.max(0, Math.min(targetY, document.documentElement.scrollHeight - window.innerHeight));
+    if (!hasGsap || prefersReducedMotion() || duration <= 0) {
+      window.scrollTo(0, Math.round(clampedY));
+      if (onDone) onDone();
+      return;
+    }
+    const proxy = { y: window.scrollY };
+    smoothScrollTween = window.gsap.to(proxy, {
+      y: clampedY,
+      duration,
+      ease: 'power2.out',
+      onUpdate: () => window.scrollTo(0, proxy.y),
+      onComplete: () => {
+        smoothScrollTween = null;
+        if (onDone) onDone();
+      },
+    });
+  }
+
+  // Smooth anchor links (replacing CSS scroll-behavior: smooth which conflicts with ScrollTrigger pin)
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener('click', (e) => {
+      const href = anchor.getAttribute('href');
+      if (!href || href === '#') return;
+      const targetEl = document.querySelector(href);
+      if (!targetEl) return;
+      e.preventDefault();
+      let destY = targetEl.getBoundingClientRect().top + window.scrollY;
+      if (href === '#agentica' && agenticScrollTrigger) {
+        destY = agenticScrollTrigger.start;
+      } else if (href !== '#inicio') {
+        destY = Math.max(0, destY - 12);
+      }
+      smoothScrollToY(destY, 0.6);
+    });
+  });
+
+  function setProgressScale(ratio, animate = false) {
+    if (!agenticProgressFill) return;
+    const clamped = Math.max(1 / SCHEMATIC_META.length, Math.min(1, ratio));
+    if (animate && hasGsap && !prefersReducedMotion()) {
+      window.gsap.to(agenticProgressFill, {
+        scaleX: clamped,
+        duration: 0.24,
+        ease: 'power2.out',
+        overwrite: 'auto',
+      });
+    } else {
+      if (hasGsap) window.gsap.killTweensOf(agenticProgressFill);
+      agenticProgressFill.style.transform = `scaleX(${clamped})`;
+    }
+  }
 
   function animateSvgWires(svgEl) {
     if (!hasGsap || prefersReducedMotion() || !svgEl) return;
+    window.gsap.killTweensOf(allSvgWires);
+    allSvgWires.forEach((p) => {
+      p.style.strokeDasharray = '';
+      p.style.strokeDashoffset = '';
+    });
     const wires = svgEl.querySelectorAll('.svg-wire');
     wires.forEach((path) => {
       if (typeof path.getTotalLength !== 'function') return;
       const len = path.getTotalLength();
-      window.gsap.killTweensOf(path);
       window.gsap.fromTo(
         path,
         { strokeDasharray: len, strokeDashoffset: len },
-        { strokeDashoffset: 0, duration: 0.65, ease: 'power2.out', clearProps: 'strokeDasharray,strokeDashoffset' }
+        { strokeDashoffset: 0, duration: 0.45, ease: 'power2.out', overwrite: 'auto', clearProps: 'strokeDasharray,strokeDashoffset' }
       );
     });
   }
 
   function setAgenticPillar(index, animate = true) {
     const clamped = Math.max(0, Math.min(SCHEMATIC_META.length - 1, index));
-    if (clamped === activePillar && animate) return;
+    if (clamped === activePillar) return;
     activePillar = clamped;
 
     const meta = SCHEMATIC_META[clamped];
@@ -248,18 +326,21 @@
     if (schematicTag) schematicTag.textContent = meta.tag;
     if (schematicCmd) schematicCmd.textContent = meta.cmd;
 
-    if (agenticProgressFill && !agenticScrollTrigger) {
-      agenticProgressFill.style.width = `${((clamped + 1) / SCHEMATIC_META.length) * 100}%`;
+    if (hasGsap) {
+      window.gsap.killTweensOf(agenticPlates);
     }
 
     agenticPlates.forEach((plate, i) => {
       const isMatch = i === clamped;
       plate.classList.toggle('is-active', isMatch);
-      if (isMatch && animate && hasGsap && !prefersReducedMotion() && agenticSection?.classList.contains('is-pinned-ready')) {
+      if (!isMatch) {
+        plate.style.opacity = '';
+        plate.style.transform = '';
+      } else if (animate && hasGsap && !prefersReducedMotion() && agenticSection?.classList.contains('is-pinned-ready')) {
         window.gsap.fromTo(
           plate,
-          { y: 16, scale: 0.985, filter: 'blur(4px)', clipPath: 'inset(0% 0% 8% 0%)' },
-          { y: 0, scale: 1, filter: 'blur(0px)', clipPath: 'inset(0% 0% 0% 0%)', duration: 0.42, ease: 'power3.out', clearProps: 'transform,filter,clipPath' }
+          { y: 12, opacity: 0.45 },
+          { y: 0, opacity: 1, duration: 0.28, ease: 'power2.out', overwrite: 'auto', clearProps: 'transform,opacity' }
         );
       }
     });
@@ -284,20 +365,41 @@
       const idx = Number(tab.dataset.agenticTab);
       if (agenticScrollTrigger && agenticSection?.classList.contains('is-pinned-ready')) {
         const span = agenticScrollTrigger.end - agenticScrollTrigger.start;
-        const targetY = agenticScrollTrigger.start + ((idx + 0.25) / SCHEMATIC_META.length) * span;
-        window.scrollTo({ top: targetY, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        const targetY = agenticScrollTrigger.start + ((idx + 0.5) / SCHEMATIC_META.length) * span;
+        const currentlyInsidePin =
+          window.scrollY >= agenticScrollTrigger.start - 40 &&
+          window.scrollY <= agenticScrollTrigger.end + 40;
+
+        cancelSmoothScroll();
+        tabScrollLock = true;
         setAgenticPillar(idx, true);
+        setProgressScale((idx + 1) / SCHEMATIC_META.length, true);
+
+        if (currentlyInsidePin) {
+          // Already pinned on screen: sync scroll position immediately with zero intermediate scroll-fight
+          window.scrollTo(0, Math.round(targetY));
+          tabLockTimer = window.setTimeout(() => {
+            tabScrollLock = false;
+            tabLockTimer = null;
+          }, 90);
+        } else {
+          smoothScrollToY(targetY, 0.45, () => {
+            tabScrollLock = false;
+          });
+        }
       } else {
         setAgenticPillar(idx, true);
+        setProgressScale((idx + 1) / SCHEMATIC_META.length, true);
         const plate = agenticPlates[idx];
         if (plate && window.innerWidth < 1024) {
-          plate.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+          plate.scrollIntoView({ behavior: 'auto', block: 'nearest' });
         }
       }
     });
   });
 
   setAgenticPillar(0, false);
+  setProgressScale(1 / SCHEMATIC_META.length, false);
 
   /* ========================================================================
      4. GSAP SCROLLTRIGGER VANISH-OUT & SCENE MATERIALIZE CHOREOGRAPHY
@@ -369,13 +471,13 @@
         start: 'top top',
         end: '+=3100',
         pin: true,
-        scrub: 0.5,
         anticipatePin: 1,
+        fastScrollEnd: true,
+        invalidateOnRefresh: true,
         onUpdate: (self) => {
+          if (tabScrollLock) return;
           const p = self.progress;
-          if (agenticProgressFill) {
-            agenticProgressFill.style.width = `${Math.max(14.28, p * 100)}%`;
-          }
+          setProgressScale(p, false);
           const idx = Math.min(SCHEMATIC_META.length - 1, Math.floor(p * SCHEMATIC_META.length));
           if (idx !== activePillar) {
             setAgenticPillar(idx, true);
@@ -391,14 +493,14 @@
           y: -48,
           scale: 0.95,
           opacity: 0.1,
-          filter: 'blur(6px)',
+          filter: 'blur(5px)',
           ease: 'none',
           immediateRender: false,
           scrollTrigger: {
             trigger: agenticSection,
             start: 'bottom 78%',
             end: 'bottom 10%',
-            scrub: 0.7,
+            scrub: 0.35,
           },
         });
       }

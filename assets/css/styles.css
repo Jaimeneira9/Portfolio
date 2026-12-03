@@ -47,7 +47,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   background: var(--cobalt-pure);
   color: var(--paper);
   font-size: 16px;
@@ -723,13 +722,16 @@ body.nav-on-ice .scroll-vernier__bar {
   width: 100%;
   height: 3px;
   background: rgba(246, 243, 236, 0.2);
+  overflow: hidden;
 }
 
 .agentic__progress-fill {
   height: 100%;
-  width: 14.28%;
+  width: 100%;
   background: var(--signal);
-  transition: width 0.25s ease;
+  transform-origin: 0 50%;
+  transform: scaleX(0.1428);
+  will-change: transform;
 }
 
 .agentic__machine {
@@ -741,7 +743,7 @@ body.nav-on-ice .scroll-vernier__bar {
 
 @media (min-width: 1024px) {
   .agentic__stage {
-    min-height: 100vh;
+    height: 100vh;
     padding: calc(var(--header-h) + 18px) 0 22px;
     display: flex;
     align-items: center;
@@ -750,8 +752,14 @@ body.nav-on-ice .scroll-vernier__bar {
   .agentic__machine {
     grid-template-columns: 1fr 1.18fr;
     gap: 28px;
+    height: clamp(390px, 50vh, 450px);
     align-items: stretch;
   }
+}
+
+.agentic__schematic-col {
+  height: 100%;
+  min-height: 0;
 }
 
 .schematic-frame {
@@ -760,6 +768,7 @@ body.nav-on-ice .scroll-vernier__bar {
   flex-direction: column;
   border: 1px solid var(--line-cobalt-strong);
   background: var(--cobalt-abyss);
+  overflow: hidden;
 }
 
 .schematic-frame__head,
@@ -774,6 +783,7 @@ body.nav-on-ice .scroll-vernier__bar {
   text-transform: uppercase;
   color: var(--paper-muted);
   border-bottom: 1px solid rgba(246, 243, 236, 0.2);
+  flex-shrink: 0;
 }
 
 .schematic-frame__foot {
@@ -781,21 +791,23 @@ body.nav-on-ice .scroll-vernier__bar {
   border-top: 1px solid rgba(246, 243, 236, 0.2);
   color: var(--cobalt-soft);
   word-break: break-word;
+  min-height: 48px;
 }
 
 .schematic-canvas {
   flex: 1;
+  min-height: 0;
   display: grid;
   place-items: center;
-  padding: 14px;
-  min-height: 220px;
+  padding: 12px 14px;
+  overflow: hidden;
 }
 
 .schematic-svg {
   display: none;
   width: 100%;
-  height: auto;
-  max-height: 290px;
+  height: 100%;
+  max-height: 280px;
   color: var(--paper);
 }
 
@@ -946,12 +958,15 @@ body.nav-on-ice .scroll-vernier__bar {
 
 @media (min-width: 1024px) {
   .agentic.is-pinned-ready .agentic__plates {
-    display: block;
+    position: relative;
+    height: 100%;
+    overflow: hidden;
   }
 
   .agentic.is-pinned-ready .agentic-plate {
     display: none;
     height: 100%;
+    overflow-y: auto;
   }
 
   .agentic.is-pinned-ready .agentic-plate.is-active {
