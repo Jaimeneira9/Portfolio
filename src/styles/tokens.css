@@ -1,0 +1,95 @@
+/* ==========================================================================
+   JAIME NEIRA AZOR — KLEIN COBALT ARCHITECTURAL EDITION (2026)
+   Core Design Tokens & Base Resets
+   ========================================================================== */
+
+:root {
+  /* Core Klein Cobalt Tonal Scale */
+  --cobalt-pure: #1b43ff;      /* 00 Hero & 06 Contacto — signature electric Klein blue */
+  --cobalt-vivid: #1434cc;     /* 03 Trayectoria — rich ultramarine */
+  --cobalt-royal: #0f27a6;     /* 01 Agéntica — deep drafting blueprint cobalt */
+  --cobalt-deep: #0b1d7a;      /* 04 Stack — saturated midnight sapphire */
+  --cobalt-abyss: #08155c;     /* Frames, consoles, colophon, modals */
+  --cobalt-glow: #4d73ff;      /* Blueprint wires & subtle luminous strokes */
+  --cobalt-soft: #d5e0ff;      /* Soft ice-blue italics on deep cobalt */
+
+  /* Daylight Ice-Cobalt Counterpart (02 Sistemas & 05 Credenciales) */
+  --ice: #edf1ff;
+  --ice-2: #e2e8ff;
+  --ice-card: #f8faff;
+  --ice-ink: #0a185c;
+  --ice-muted: #394b8c;
+
+  /* Editorial Paper & Contrast Accents */
+  --paper: #f6f3ec;
+  --paper-muted: rgba(246, 243, 236, 0.78);
+  --signal: #ffe08a;           /* Warm chalk-gold accent for high-legibility markers on cobalt */
+
+  /* Hairlines */
+  --line-cobalt: rgba(246, 243, 236, 0.28);
+  --line-cobalt-strong: rgba(246, 243, 236, 0.5);
+  --line-ice: rgba(27, 67, 255, 0.22);
+  --line-ice-strong: rgba(10, 24, 92, 0.34);
+
+  --font-display: 'Syne', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --header-h: 72px;
+  --container: 1320px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--cobalt-pure);
+  color: var(--paper);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-mono);
+  background: var(--cobalt-pure);
+  color: var(--paper);
+  line-height: 1.6;
+  overflow-x: clip;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 0.1em 0.36em;
+  border: 1px solid currentColor;
+}

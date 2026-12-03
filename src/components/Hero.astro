@@ -1,0 +1,80 @@
+---
+import JnLogoSvg from './JnLogoSvg.astro';
+import { HERO_RIBBON_ITEMS, SITE_META } from '../data/navigation';
+---
+
+<section class="hero" id="inicio" data-section="inicio" data-theme-tone="cobalt">
+  <div class="hero__grid-bg" aria-hidden="true"></div>
+  <div class="container hero__wrap scene-frame" data-vanish-hero>
+    <div class="hero__head">
+      <div class="hero__monument">
+        <p class="hero__kicker" data-hero-anim>INGENIERÍA AGÉNTICA &amp; SISTEMAS EN PRODUCCIÓN</p>
+        <h1 class="hero__name">
+          <span class="hero__name-row"><span class="hero__name-glyph" data-hero-line>JAIME NEIRA</span></span>
+          <span class="hero__name-row hero__name-row--split">
+            <span class="hero__name-glyph" data-hero-line>AZOR</span>
+            <span class="hero__name-counterpoint" data-hero-anim>
+              <em>Ingeniería guiada por specs,</em>
+              <em>agentes reales y código en producción.</em>
+            </span>
+          </span>
+        </h1>
+      </div>
+
+      <div class="hero__emblem-bay" data-hero-anim data-jn-logo-bay>
+        <div class="hero__emblem-stage" data-jn-logo-stage>
+          <div class="hero__emblem-aura" aria-hidden="true"></div>
+          <div class="hero__emblem-fallback" data-jn-logo-fallback aria-hidden="true">
+            <JnLogoSvg class="hero__emblem-svg" withBackdrop={false} ariaHidden={true} />
+          </div>
+          <canvas
+            class="hero__emblem-canvas"
+            data-jn-logo-canvas
+            aria-label="Emblema isométrico 3D JN interactivo"
+          ></canvas>
+        </div>
+        <span class="hero__emblem-hint" data-jn-logo-hint aria-hidden="true">Arrastra para rotar</span>
+      </div>
+    </div>
+
+    <div class="hero__bridge" data-hero-anim>
+      <div class="hero__thesis">
+        <p class="hero__lead">
+          No uso la IA como autocompletado: integro <strong>flujos agénticos</strong> con arquitectura clara, especificación y verificación continua. Así diseño y llevo a producción <strong>sistemas backend sólidos en Python y Java</strong>, cerrando cada entrega con <strong>despliegue automatizado</strong>.
+        </p>
+      </div>
+
+      <div class="hero__cta-col">
+        <div class="hero__actions">
+          <a href="#agentica" class="btn-arch btn-arch--paper">
+            Ver flujo agéntico <span aria-hidden="true">↓</span>
+          </a>
+          <a href="#proyectos" class="btn-arch btn-arch--outline-light">
+            Sistemas en producción
+          </a>
+        </div>
+        <div class="hero__direct">
+          <div class="hero__direct-info">
+            <span class="hero__direct-label">Contacto directo</span>
+            <a href={`mailto:${SITE_META.email}`} class="hero__direct-email">{SITE_META.email}</a>
+          </div>
+          <button type="button" class="hero__copy-link" data-copy-email={SITE_META.email}>
+            Copiar email
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kinetic Typographic Parallax Band -->
+  <div class="kinetic-ribbon" aria-hidden="true">
+    <div class="kinetic-ribbon__track" id="hero-ribbon">
+      {HERO_RIBBON_ITEMS.map((item) => (
+        <>
+          <span>{item}</span>
+          <i>/</i>
+        </>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,360 @@
+---
+import {
+  LEGENDARIUM,
+  PROJECT_FILTERS,
+  SUMMONERS_ARCH_LAYERS,
+  SUMMONERS_FANTASY,
+  WOD_LOG,
+  WOD_MODAL_SCREENS,
+  WOD_PREVIEWS,
+} from '../data/projects';
+
+const initialArch = SUMMONERS_ARCH_LAYERS[0];
+const initialWod = WOD_PREVIEWS.dashboard;
+const initialWodModal = WOD_MODAL_SCREENS[0];
+---
+
+<section class="chapter chapter--ice" id="proyectos" data-section="proyectos" data-theme-tone="ice" aria-labelledby="projects-heading">
+  <div class="container scene-frame" data-vanish-scene>
+    <div class="chapter-head">
+      <div>
+        <p class="eyebrow">02 · SISTEMAS CONSTRUIDOS</p>
+        <h2 class="chapter-title" id="projects-heading">Obra en <em>producción.</em></h2>
+      </div>
+      <div class="filter-bar" role="group" aria-label="Filtrar sistemas por área" id="project-filters">
+        {PROJECT_FILTERS.map((filter, idx) => (
+          <button
+            type="button"
+            class:list={['arch-filter', { 'is-active': idx === 0 }]}
+            data-project-filter={filter.id}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+          >
+            {filter.label} <span>{filter.count}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="works-list" id="projects-grid">
+      <!-- ── PROYECTO 01: SUMMONER'S FANTASY ── -->
+      <article class="work-sheet" data-project-card data-tags={SUMMONERS_FANTASY.tagsAttr}>
+        <div class="work-sheet__bar">
+          <span>{SUMMONERS_FANTASY.barLeft}</span>
+          <span>{SUMMONERS_FANTASY.barRight}</span>
+        </div>
+
+        <div class="work-sheet__grid">
+          <div class="work-sheet__copy">
+            <h3 class="work-sheet__title" set:html={SUMMONERS_FANTASY.titleHtml} />
+            <p class="work-sheet__lead" set:html={SUMMONERS_FANTASY.leadHtml} />
+
+            <ul class="work-sheet__list">
+              {SUMMONERS_FANTASY.bulletsHtml.map((item) => (
+                <li set:html={item} />
+              ))}
+            </ul>
+
+            <div class="spec-tags" aria-label={SUMMONERS_FANTASY.specTagsAriaLabel}>
+              {SUMMONERS_FANTASY.specTags.map((tag) => (
+                <span>{tag}</span>
+              ))}
+            </div>
+
+            <div class="work-sheet__actions">
+              <a href={SUMMONERS_FANTASY.liveUrl} target="_blank" rel="noopener" class="btn-arch btn-arch--ink">
+                Abrir producción <span aria-hidden="true">↗</span>
+              </a>
+              <a href={SUMMONERS_FANTASY.repoUrl} target="_blank" rel="noopener" class="btn-arch btn-arch--light">
+                Repositorio GitHub
+              </a>
+            </div>
+          </div>
+
+          <!-- Interactive 4-Layer Architecture Inspector -->
+          <div class="work-sheet__stage" data-curtain aria-label="Inspector de arquitectura de Summoner's Fantasy">
+            <div class="blueprint-box">
+              <div class="blueprint-box__head">
+                <span>ARQUITECTURA INTERACTIVA</span>
+                <span>INSPECCIONAR CAPA</span>
+              </div>
+
+              <div class="arch-layers" role="tablist" aria-label="Capas del sistema Summoner's Fantasy">
+                {SUMMONERS_ARCH_LAYERS.map((layer, idx) => (
+                  <button
+                    type="button"
+                    class:list={['arch-layer', { 'is-active': idx === 0 }]}
+                    role="tab"
+                    aria-selected={idx === 0 ? 'true' : 'false'}
+                    data-arch-step={idx}
+                  >
+                    <span class="arch-layer__idx">{layer.idx}</span>
+                    <span class="arch-layer__body">
+                      <strong>{layer.title}</strong>
+                      <span>{layer.subtitle}</span>
+                    </span>
+                    <span class="arch-layer__arrow" aria-hidden="true">→</span>
+                  </button>
+                ))}
+              </div>
+
+              <div class="arch-console" id="arch-detail-box" aria-live="polite">
+                <p class="arch-console__kicker" id="arch-detail-kicker">{initialArch.kicker}</p>
+                <p
+                  class="arch-console__text"
+                  id="arch-detail-text"
+                  set:html={initialArch.initialTextHtml ?? initialArch.text}
+                />
+                <div class="arch-console__cmd" id="arch-detail-code">{initialArch.code}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ── PROYECTO 02: WOD LOG ── -->
+      <article class="work-sheet" data-project-card data-tags={WOD_LOG.tagsAttr}>
+        <div class="work-sheet__bar">
+          <span>{WOD_LOG.barLeft}</span>
+          <span>{WOD_LOG.barRight}</span>
+        </div>
+
+        <div class="work-sheet__grid">
+          <div class="work-sheet__copy">
+            <h3 class="work-sheet__title" set:html={WOD_LOG.titleHtml} />
+            <p class="work-sheet__lead" set:html={WOD_LOG.leadHtml} />
+
+            <ul class="work-sheet__list">
+              {WOD_LOG.bulletsHtml.map((item) => (
+                <li set:html={item} />
+              ))}
+            </ul>
+
+            <div class="spec-tags" aria-label={WOD_LOG.specTagsAriaLabel}>
+              {WOD_LOG.specTags.map((tag) => (
+                <span>{tag}</span>
+              ))}
+            </div>
+
+            <div class="work-sheet__actions">
+              <button type="button" class="btn-arch btn-arch--ink" id="open-wod-modal">
+                Explorar capturas (6 vistas)
+              </button>
+              <a href={WOD_LOG.repoUrl} target="_blank" rel="noopener" class="btn-arch btn-arch--light">
+                Repositorio GitHub
+              </a>
+            </div>
+          </div>
+
+          <!-- Interactive WOD Log Preview Stage -->
+          <div class="work-sheet__stage" data-curtain aria-label="Vista previa interactiva de WOD Log">
+            <div class="blueprint-box">
+              <div class="blueprint-box__controls">
+                <div class="seg-group" role="group" aria-label="Pantalla de WOD Log">
+                  <button type="button" class="seg-btn is-active" data-wod-view="dashboard">Panel</button>
+                  <button type="button" class="seg-btn" data-wod-view="rm">1RM &amp; Barra</button>
+                  <button type="button" class="seg-btn" data-wod-view="editor">Sesión</button>
+                </div>
+                <div class="seg-group" role="group" aria-label="Tema de la captura de WOD Log">
+                  <button type="button" class="seg-btn is-active" data-wod-theme="dark">Oscuro</button>
+                  <button type="button" class="seg-btn" data-wod-theme="light">Claro</button>
+                </div>
+              </div>
+
+              <div class="screen-viewport">
+                <div class="screen-viewport__bar">
+                  <span id="wod-preview-url">{initialWod.url}</span>
+                  <span>REACT 19 · GSAP</span>
+                </div>
+                <div class="screen-viewport__media">
+                  <img
+                    id="wod-preview-img"
+                    src={initialWod.dark}
+                    alt="Captura del panel semanal de WOD Log"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+
+              <div class="blueprint-box__foot">
+                <span id="wod-preview-caption">{initialWod.caption}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ── PROYECTO 03: LEGENDARIUM ── -->
+      <article class="work-sheet" data-project-card data-tags={LEGENDARIUM.tagsAttr}>
+        <div class="work-sheet__bar">
+          <span>{LEGENDARIUM.barLeft}</span>
+          <span>{LEGENDARIUM.barRight}</span>
+        </div>
+
+        <div class="work-sheet__grid">
+          <div class="work-sheet__copy">
+            <h3 class="work-sheet__title" set:html={LEGENDARIUM.titleHtml} />
+            <p class="work-sheet__lead" set:html={LEGENDARIUM.leadHtml} />
+
+            <ul class="work-sheet__list">
+              {LEGENDARIUM.bulletsHtml.map((item) => (
+                <li set:html={item} />
+              ))}
+            </ul>
+
+            <div class="spec-tags" aria-label={LEGENDARIUM.specTagsAriaLabel}>
+              {LEGENDARIUM.specTags.map((tag) => (
+                <span>{tag}</span>
+              ))}
+            </div>
+
+            <div class="work-sheet__actions">
+              <button type="button" class="btn-arch btn-arch--ink" id="open-leg-modal">
+                Abrir demo interactiva (6 pantallas)
+              </button>
+              <a href={LEGENDARIUM.repoUrl} target="_blank" rel="noopener" class="btn-arch btn-arch--light">
+                Repositorio GitHub
+              </a>
+            </div>
+          </div>
+
+          <!-- Interactive 3-Phone Fan opening the 6-screen walkthrough -->
+          <div class="work-sheet__stage" data-curtain aria-label="Vistas móviles de Legendarium">
+            <div class="blueprint-box">
+              <div class="blueprint-box__head">
+                <span>PREVIEW MÓVIL · iOS / ANDROID</span>
+                <span>PULSA PARA INSPECCIONAR</span>
+              </div>
+
+              <div class="phone-strip">
+                {LEGENDARIUM.previewCards.map((card) => (
+                  <button
+                    type="button"
+                    class="phone-card"
+                    data-open-leg-slide={card.slideIndex}
+                    aria-label={card.ariaLabel}
+                  >
+                    <img src={card.src} alt={card.alt} loading="lazy" />
+                    <span>{card.caption}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div class="blueprint-box__foot">
+                <span>6 módulos completos + 4 subvistas de analítica en la demo interactiva</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     MODAL 1 · LEGENDARIUM DEMO INTERACTIVA (6 PANTALLAS + 4 SUBVISTAS)
+     ════════════════════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="leg-modal" role="dialog" aria-modal="true" aria-labelledby="leg-modal-title" hidden>
+  <div class="modal-shell">
+    <div class="modal-shell__head">
+      <div>
+        <p class="eyebrow eyebrow--cobalt">LEGENDARIUM · DEMO INTERACTIVA</p>
+        <h3 class="modal-shell__title" id="leg-modal-title">Recorrido técnico de las 6 pantallas</h3>
+      </div>
+      <button type="button" class="btn-arch btn-arch--compact" data-close-modal aria-label="Cerrar demo de Legendarium">
+        Cerrar ✕
+      </button>
+    </div>
+
+    <div class="modal-shell__body leg-modal-grid">
+      <div class="leg-phone-col">
+        <div class="phone-rig">
+          <div class="phone-rig__viewport">
+            <div class="phone-rig__track" id="leg-track">
+              {LEGENDARIUM.primaryModalSlides.map((slide) => (
+                <div class="phone-rig__slide">
+                  <img src={slide.src} alt={slide.alt} loading="lazy" />
+                </div>
+              ))}
+              <div class="phone-rig__slide phone-rig__slide--stats" id="leg-stats-slide">
+                <div class="v-track" id="leg-v-track">
+                  {LEGENDARIUM.statsModalSlides.map((slide) => (
+                    <div class="v-slide">
+                      <img src={slide.src} alt={slide.alt} loading="lazy" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="phone-rig__controls">
+            <button type="button" class="btn-arch btn-arch--compact" id="leg-prev" aria-label="Pantalla anterior">←</button>
+            <span id="leg-counter" class="phone-rig__counter">01 / 06</span>
+            <button type="button" class="btn-arch btn-arch--compact" id="leg-next" aria-label="Pantalla siguiente">→</button>
+          </div>
+        </div>
+
+        <div class="v-subcontrols" id="leg-v-controls" hidden>
+          <button type="button" class="btn-arch btn-arch--compact" id="leg-v-prev">▲ Subvista anterior</button>
+          <button type="button" class="btn-arch btn-arch--compact" id="leg-v-next">▼ Subvista siguiente</button>
+        </div>
+      </div>
+
+      <div class="leg-meta-col">
+        <div class="leg-tabs" role="tablist" aria-label="Pantallas de Legendarium">
+          {LEGENDARIUM.modalTabs.map((label, idx) => (
+            <button
+              type="button"
+              class:list={['arch-filter', { 'is-active': idx === 0 }]}
+              data-leg-tab={idx}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <h4 class="leg-meta-col__title" id="leg-title">Login &amp; Auth PKCE</h4>
+        <p class="leg-meta-col__desc" id="leg-desc"></p>
+        <ul class="leg-meta-col__bullets" id="leg-bullets"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     MODAL 2 · WOD LOG GALERÍA DE CAPTURAS
+     ════════════════════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="wod-modal" role="dialog" aria-modal="true" aria-labelledby="wod-modal-title" hidden>
+  <div class="modal-shell modal-shell--wide">
+    <div class="modal-shell__head">
+      <div>
+        <p class="eyebrow eyebrow--cobalt">WOD LOG · SHOWCASE DE INTERFAZ</p>
+        <h3 class="modal-shell__title" id="wod-modal-title">Capturas reales — Modo dual &amp; Calculadora 1RM</h3>
+      </div>
+      <button type="button" class="btn-arch btn-arch--compact" data-close-modal aria-label="Cerrar galería de WOD Log">
+        Cerrar ✕
+      </button>
+    </div>
+
+    <div class="modal-shell__body">
+      <div class="wod-modal-tabs" role="tablist" aria-label="Pantallas de WOD Log">
+        {WOD_MODAL_SCREENS.map((screen, idx) => (
+          <button
+            type="button"
+            class:list={['arch-filter', { 'is-active': idx === 0 }]}
+            data-wod-modal-screen={screen.key}
+          >
+            {screen.tabLabel}
+          </button>
+        ))}
+      </div>
+
+      <div class="wod-modal-frame">
+        <img id="wod-modal-img" src={initialWodModal.src} alt="Captura detallada de WOD Log" />
+      </div>
+
+      <p class="wod-modal-caption">
+        <strong id="wod-modal-cap-title">{initialWodModal.title}</strong>{' '}
+        <span id="wod-modal-cap-text">{initialWodModal.text}</span>
+      </p>
+    </div>
+  </div>
+</div>
